@@ -1,0 +1,1523 @@
+/* ============================================================
+   SMART DRIP IRRIGATION + GREENHOUSE
+   Desain Hijau-Putih | Bersih | Elegan
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f0fdf4;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+/* ========== LAYOUT ========== */
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+    width: 280px;
+    background: #064e3b;
+    color: white;
+    position: fixed;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+}
+
+.sidebar-brand {
+    padding: 35px 24px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.brand-icon {
+    width: 70px;
+    height: 70px;
+    background: #10b981;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    box-shadow: 0 8px 20px rgba(16,185,129,0.3);
+}
+
+.brand-icon i {
+    font-size: 34px;
+    color: white;
+}
+
+.sidebar-brand h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.sidebar-brand p {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 5px;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 25px 16px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    margin: 8px 0;
+    border-radius: 14px;
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    transition: all 0.25s;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.nav-item i {
+    width: 24px;
+    font-size: 18px;
+}
+
+.nav-item:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    transform: translateX(4px);
+}
+
+.nav-item.active {
+    background: #10b981;
+    color: white;
+    box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+}
+
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.esp-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.05);
+    padding: 14px;
+    border-radius: 14px;
+}
+
+.esp-led {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.esp-led.online {
+    background-color: #4caf50;
+    box-shadow: 0 0 8px #4caf50;
+    animation: pulse 1.5s infinite;
+}
+
+.esp-led.offline {
+    background-color: #9ca3af;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.15); }
+}
+
+.esp-text span {
+    font-size: 11px;
+    opacity: 0.5;
+    display: block;
+}
+
+.esp-text strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* ========== MAIN CONTENT ========== */
+.main {
+    flex: 1;
+    margin-left: 280px;
+    padding: 25px 35px;
+    min-height: 100vh;
+}
+
+/* ========== PAGE ========== */
+.page {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== HEADER ========== */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #064e3b;
+}
+
+.page-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.datetime {
+    background: white;
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1e293b;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    border: 1px solid #e2e8f0;
+}
+
+.btn-logout {
+    background: #f1f5f9;
+    padding: 10px 20px;
+    border-radius: 40px;
+    color: #dc2626;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.btn-logout:hover {
+    background: #fee2e2;
+}
+
+/* ========== DAY INFO CARD ========== */
+.day-info-card {
+    background: white;
+    border-radius: 24px;
+    padding: 18px 25px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.day-badge {
+    padding: 8px 20px;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.day-badge.fertilizer {
+    background: #f59e0b;
+    color: white;
+}
+
+.day-badge.normal {
+    background: #10b981;
+    color: white;
+}
+
+.target-info {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.target-info span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.target-info strong {
+    font-size: 18px;
+    color: #1e293b;
+}
+
+/* ========== TIME INFO CARD ========== */
+.time-info-card {
+    background: #fef3c7;
+    border-left: 4px solid #d97706;
+    border-radius: 20px;
+    padding: 12px 20px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* ========== SENSOR GRID ========== */
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 1200px) {
+    .sensor-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .sensor-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sensor-card {
+    background: white;
+    border-radius: 28px;
+    padding: 24px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.sensor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.sensor-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 18px;
+}
+
+.sensor-icon.green { background: #d1fae5; color: #059669; }
+.sensor-icon.orange { background: #fed7aa; color: #ea580c; }
+.sensor-icon.blue { background: #bfdbfe; color: #2563eb; }
+.sensor-icon.red { background: #fee2e2; color: #dc2626; }
+.sensor-icon.purple { background: #e9d5ff; color: #7e22ce; }
+.sensor-icon.yellow { background: #fef3c7; color: #d97706; }
+
+.sensor-data h3 {
+    font-size: 12px;
+    color: #94a3b8;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.sensor-value {
+    font-size: 38px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.sensor-value span {
+    font-size: 14px;
+    font-weight: 400;
+    color: #94a3b8;
+}
+
+.sensor-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.sensor-badge.normal { background: #d1fae5; color: #059669; }
+.sensor-badge.warning { background: #fed7aa; color: #ea580c; }
+.sensor-badge.danger { background: #fee2e2; color: #dc2626; }
+
+.sensor-progress {
+    margin-top: 18px;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    background: #10b981;
+}
+
+/* ========== SYSTEM STATUS ========== */
+.system-status-card {
+    background: white;
+    border-radius: 24px;
+    padding: 18px 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    border: 1px solid #e2e8f0;
+}
+
+.status-icon {
+    width: 50px;
+    height: 50px;
+    background: #d1fae5;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #059669;
+}
+
+.status-label {
+    font-size: 12px;
+    color: #94a3b8;
+    display: block;
+    font-weight: 500;
+}
+
+.status-badge {
+    padding: 6px 20px;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.status-badge.normal { background: #10b981; color: white; }
+.status-badge.warning { background: #f59e0b; color: white; }
+.status-badge.danger { background: #ef4444; color: white; }
+
+.status-message {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* ========== INFO CARD ========== */
+.info-card {
+    background: #e0f2fe;
+    border-radius: 20px;
+    padding: 15px 20px;
+    margin-bottom: 25px;
+}
+
+.info-logika {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #0369a1;
+    background: #bae6fd;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+/* ========== TWO COLUMNS ========== */
+.two-columns {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.column-chart {
+    flex: 2;
+}
+
+.column-pumps {
+    flex: 1;
+}
+
+@media (max-width: 1000px) {
+    .two-columns {
+        flex-direction: column;
+    }
+}
+
+/* ========== CARD ========== */
+.card {
+    background: white;
+    border-radius: 28px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 25px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.card-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.card-header h3 i {
+    margin-right: 10px;
+    color: #10b981;
+}
+
+.badge-data {
+    background: #f1f5f9;
+    padding: 5px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* ========== CHART ========== */
+.chart-box {
+    position: relative;
+    height: 280px;
+}
+
+canvas {
+    max-height: 280px;
+    width: 100%;
+}
+
+/* ========== PUMPS ========== */
+.pumps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.pump-row {
+    background: #f8fafc;
+    border-radius: 24px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border: 1px solid #e2e8f0;
+}
+
+.pump-row.running {
+    background: #ecfdf5;
+    border-left: 4px solid #10b981;
+}
+
+.pump-icon-wrap {
+    position: relative;
+}
+
+.pump-icon-bg {
+    width: 55px;
+    height: 55px;
+    background: white;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #10b981;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.pump-icon-bg.running {
+    animation: pulse 1s infinite;
+    background: #10b981;
+    color: white;
+}
+
+.pump-led {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.pump-led.on {
+    background: #10b981;
+    box-shadow: 0 0 6px #10b981;
+    animation: pulse 1.5s infinite;
+}
+
+.pump-led.off {
+    background: #94a3b8;
+}
+
+.pump-details {
+    flex: 1;
+    min-width: 120px;
+}
+
+.pump-details h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.pump-status {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.pump-mode-info {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.mode-badge {
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.mode-badge.manual {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.mode-badge.auto {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.action-text {
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.pump-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 140px;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-off, .btn-on {
+    flex: 1;
+    padding: 9px 0;
+    border: none;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-off {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.btn-on {
+    background: #d1fae5;
+    color: #059669;
+}
+
+.btn-off:disabled, .btn-on:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.mode-group {
+    display: flex;
+    gap: 8px;
+}
+
+.mode-manual, .mode-auto {
+    flex: 1;
+    padding: 7px 0;
+    border: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 40px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mode-manual.active {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #d97706;
+}
+
+.mode-auto.active {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+/* ========== DOSING ========== */
+.dosing-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .dosing-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.dosing-stat {
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 18px;
+    text-align: center;
+}
+
+.dosing-stat span {
+    font-size: 11px;
+    color: #94a3b8;
+    display: block;
+}
+
+.dosing-stat strong {
+    font-size: 24px;
+    font-weight: 800;
+    display: block;
+    color: #1e293b;
+}
+
+.dosing-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.dosing-slider {
+    flex: 2;
+    min-width: 200px;
+}
+
+.dosing-slider input {
+    width: 100%;
+}
+
+.dosing-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-dosing-start {
+    background: #10b981;
+    color: white;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.btn-dosing-stop {
+    background: #fee2e2;
+    color: #dc2626;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.dosing-calibrate {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.dosing-calibrate input {
+    width: 80px;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.btn-calibrate {
+    background: #f1f5f9;
+    padding: 8px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.dosing-progress {
+    margin-top: 15px;
+}
+
+.progress-bar-container {
+    background: #e2e8f0;
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: #10b981;
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+/* ========== SCHEDULE ========== */
+.schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.schedule-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    padding: 12px 16px;
+    border-radius: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.schedule-time {
+    font-weight: 700;
+}
+
+.schedule-dose {
+    background: #d1fae5;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #059669;
+}
+
+.schedule-toggle {
+    width: 44px;
+    height: 24px;
+    background: #cbd5e0;
+    border-radius: 30px;
+    position: relative;
+    cursor: pointer;
+}
+
+.schedule-toggle.active {
+    background: #10b981;
+}
+
+.schedule-toggle::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 2px;
+    left: 3px;
+    transition: 0.2s;
+}
+
+.schedule-toggle.active::after {
+    left: 21px;
+}
+
+.btn-delete-schedule {
+    background: none;
+    border: none;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn-add-schedule {
+    background: #10b981;
+    color: white;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+/* ========== FERTILIZER DAYS ========== */
+.fertilizer-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.day-btn {
+    padding: 8px 16px;
+    border: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.day-btn.active {
+    background: #f59e0b;
+    color: white;
+    border-color: #f59e0b;
+}
+
+/* ========== MODE BUTTONS ========== */
+.mode-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.mode-lampu, .mode-kipas {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f1f5f9;
+    transition: 0.2s;
+}
+
+.mode-lampu.active, .mode-kipas.active {
+    background: #10b981;
+    color: white;
+}
+
+.mode-panel {
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 16px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 10px;
+}
+
+/* ========== SETPOINT ========== */
+.setpoint-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.setpoint-item {
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: 20px;
+}
+
+.setpoint-item label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.setpoint-item label i {
+    margin-right: 8px;
+    color: #10b981;
+}
+
+.slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: #10b981;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* ========== TABLE ========== */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.riwayat-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.riwayat-table th, .riwayat-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+.riwayat-table th {
+    background: #f8fafc;
+    font-weight: 600;
+}
+
+.pump-status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e2e8f0;
+    color: #64748b;
+}
+
+.pump-status-badge.active {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.status-badge-small {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-badge-small.normal {
+    background: #d1fae5;
+    color: #059669;
+}
+
+.status-badge-small.danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* ========== SETTINGS ========== */
+.settings-form {
+    max-width: 500px;
+}
+
+.setting-group {
+    margin-bottom: 22px;
+}
+
+.setting-group input, .setting-group select {
+    padding: 10px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 200px;
+}
+
+.btn-save {
+    background: #10b981;
+    color: white;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+/* ========== TOAST ========== */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #1e293b;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 50px;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    gap: 10px;
+}
+
+.toast.show {
+    display: flex;
+    animation: fadeIn 0.3s;
+}
+
+.toast.success { background: #059669; }
+.toast.error { background: #dc2626; }
+.toast.warning { background: #d97706; }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 80px;
+    }
+    .sidebar-brand h2, .sidebar-brand p, .nav-item span, .esp-text span, .esp-text strong {
+        display: none;
+    }
+    .main {
+        margin-left: 80px;
+        padding: 15px;
+    }
+    .brand-icon {
+        width: 45px;
+        height: 45px;
+    }
+    .brand-icon i {
+        font-size: 24px;
+    }
+    .nav-item {
+        justify-content: center;
+    }
+}
+
+/* ========== INFO TEXT ========== */
+.info-text {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 15px;
+}
+
+.info-small {
+    font-size: 11px;
+    color: #166534;
+    margin-top: 8px;
+}
+/* ============================================================
+   ANIMASI HARI PESTISIDA (Efek lebih hidup)
+   ============================================================ */
+.day-btn-p {
+    padding: 8px 16px;
+    border: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.day-btn-p::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(168, 85, 247, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.day-btn-p:active::before {
+    width: 100%;
+    height: 100%;
+}
+
+.day-btn-p:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.2);
+    border-color: #a855f7;
+}
+
+.day-btn-p.active {
+    background: linear-gradient(135deg, #a855f7, #7e22ce);
+    color: white;
+    border-color: #7e22ce;
+    animation: pulsePurple 0.5s ease-out;
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+}
+
+@keyframes pulsePurple {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7);
+    }
+    70% {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 10px rgba(168, 85, 247, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(168, 85, 247, 0);
+    }
+}
+
+/* ============================================================
+   ANIMASI MODE BUTTONS (Exhaust & Grow Light)
+   ============================================================ */
+.mode-lampu, .mode-kipas {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mode-lampu::before, .mode-kipas::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+}
+
+.mode-lampu:hover::before, .mode-kipas:hover::before {
+    left: 100%;
+}
+
+.mode-lampu.active, .mode-kipas.active {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    transform: scale(1.02);
+    animation: buttonGlow 0.4s ease-out;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+}
+
+.mode-lampu:active, .mode-kipas:active {
+    transform: scale(0.98);
+}
+
+@keyframes buttonGlow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+    }
+    100% {
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+    }
+}
+
+/* ============================================================
+   GRAFIK - MEMBESARKAN (2 grafik sejajar, ukuran sama besar)
+   ============================================================ */
+.two-columns {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.column-chart {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.column-pumps {
+    width: 380px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+    .two-columns {
+        flex-direction: column;
+    }
+    .column-pumps {
+        width: 100%;
+    }
+}
+
+.chart-box {
+    position: relative;
+    height: 320px;
+    background: white;
+    border-radius: 24px;
+    padding: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.chart-box canvas {
+    max-height: 100%;
+    width: 100%;
+}
+
+/* Grafik Lingkungan (di bawah) juga diperbesar */
+.card:has(.chart-box) {
+    width: 100%;
+}
+
+/* ============================================================
+   ANIMASI HOVER UNTUK CARD GRAFIK
+   ============================================================ */
+.chart-box {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.chart-box:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================================
+   ANIMASI UNTUK SCHEDULE TOGGLE
+   ============================================================ */
+.schedule-toggle {
+    transition: background 0.3s ease, transform 0.1s;
+}
+
+.schedule-toggle:active {
+    transform: scale(0.95);
+}
+
+.schedule-toggle.active {
+    animation: toggleActivate 0.3s ease-out;
+}
+
+@keyframes toggleActivate {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ============================================================
+   ANIMASI UNTUK DOSING PROGRESS
+   ============================================================ */
+.progress-fill {
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, 
+        rgba(255,255,255,0) 0%, 
+        rgba(255,255,255,0.3) 50%, 
+        rgba(255,255,255,0) 100%);
+    animation: shimmer 1.5s infinite;
+    transform: translateX(-100%);
+}
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* ============================================================
+   ANIMASI UNTUK ESP32 STATUS LED
+   ============================================================ */
+.esp-led.online {
+    animation: ledOnlinePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes ledOnlinePulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+    }
+    50% {
+        opacity: 0.7;
+        box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.3);
+    }
+}
+
+/* ============================================================
+   ANIMASI UNTUK PUMP RUNNING
+   ============================================================ */
+.pump-row.running {
+    animation: pumpRunningGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes pumpRunningGlow {
+    0%, 100% {
+        border-left-color: #10b981;
+        background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    }
+    50% {
+        border-left-color: #34d399;
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    }
+}
+
+.pump-icon-bg.running {
+    animation: pumpIconPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes pumpIconPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* ============================================================
+   ANIMASI UNTUK SENSOR VALUE BERUBAH
+   ============================================================ */
+.sensor-value {
+    transition: all 0.2s ease;
+}
+
+.sensor-value:active {
+    transform: scale(1.02);
+}
+
+/* ============================================================
+   ANIMASI UNTUK DAY BADGE
+   ============================================================ */
+.day-badge {
+    transition: all 0.3s ease;
+}
+
+.day-badge:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+/* ============================================================
+   ANIMASI UNTUK TOMBOL DELETE SCHEDULE
+   ============================================================ */
+.btn-delete-schedule {
+    transition: all 0.2s ease;
+}
+
+.btn-delete-schedule:hover {
+    transform: scale(1.1);
+}
+
+.btn-delete-schedule:active {
+    transform: scale(0.95);
+}
+
+/* ============================================================
+   ANIMASI UNTUK CARD SENSOR
+   ============================================================ */
+.sensor-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sensor-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================================
+   ANIMASI UNTUK BUTTON ADD SCHEDULE
+   ============================================================ */
+.btn-add-schedule {
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-add-schedule::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.4s;
+}
+
+.btn-add-schedule:hover::before {
+    left: 100%;
+}
+
+.btn-add-schedule:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.btn-add-schedule:active {
+    transform: translateY(0);
+}
+
+/* ============================================================
+   ANIMASI UNTUK TOAST NOTIFICATION
+   ============================================================ */
+.toast {
+    animation: slideInRight 0.3s ease-out, fadeOut 0.3s ease-in 2.7s forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
