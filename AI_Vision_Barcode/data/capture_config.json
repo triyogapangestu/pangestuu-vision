@@ -1,0 +1,15 @@
+{
+  "ip": "169.254.180.120",
+  "port": 6666,
+  "listen_timer_ms": 100,
+  "roi": {
+    "x": 4,
+    "y": 17,
+    "w": 948,
+    "h": 470
+  },
+  "expand_horizontal": 700,
+  "expand_vertical": 700,
+  "noread_delay_ms": 100,
+  "output_folder": "C:/projectgresik/out"
+}

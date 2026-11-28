@@ -1,0 +1,6 @@
+{
+  "model": "C:\\projectgresik\\model\\best.pt",
+  "class": "label",
+  "output_folder": "C:\\projectgresik\\kalarra_vision_with_tcp_capture_v3_8_yolo_dashboard_production\\out",
+  "confidence": 0.5
+}

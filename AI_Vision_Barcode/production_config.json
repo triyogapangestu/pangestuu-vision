@@ -1,0 +1,6 @@
+{
+  "max_retry": 20,
+  "retry_interval_ms": 50,
+  "timeout_ms": 2000,
+  "folder": "D:/KalarraData"
+}

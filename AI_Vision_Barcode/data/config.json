@@ -1,0 +1,40 @@
+{
+  "cameras": [
+    {
+      "serial": "DA2888397",
+      "model": "MV-CS200-10UC",
+      "ip": "",
+      "transport": "USB3",
+      "index": 1,
+      "name": "CAMERA 02",
+      "settings": {
+        "trigger_mode": "software",
+        "interval": 0.1,
+        "trigger_line": "Line0",
+        "trigger_edge": "RisingEdge",
+        "exposure": 400.0,
+        "auto_exposure": false,
+        "gain": 23.011899948120117,
+        "auto_gain": false,
+        "gamma": 0.6000000238418579,
+        "gamma_enabled": true,
+        "rotation": 0,
+        "save_enabled": false,
+        "save_mode": "manual",
+        "save_folder": "C:/projectgresik/capture/L14039618/DA2888397",
+        "image_format": "jpg",
+        "prefix": "capture"
+      },
+      "mvs_image_settings": {
+        "exposure": 400.0,
+        "auto_exposure": false,
+        "gain": 23.011899948120117,
+        "auto_gain": false,
+        "gamma": 0.6000000238418579,
+        "gamma_enabled": true
+      },
+      "image_source": "mvs"
+    }
+  ],
+  "selected": "DA2888397"
+}

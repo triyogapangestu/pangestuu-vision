@@ -1,0 +1,280 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KALARRA Vision Control</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+<div class="brand">
+    <div class="brand-content">
+        <img id="brandLogo" src="/static/images/logo_kalarra_2026.png" alt="KALARRA">
+        <small>VISION CAMERA CONTROL</small>
+    </div>
+</div>
+
+
+
+<nav id="navigation">
+<button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+<button class="nav" data-page="device">▣ <span>Device Camera</span></button>
+<button class="nav" data-page="trigger">ϟ <span>Trigger Settings</span></button>
+<button class="nav" data-page="image">☷ <span>Image Settings</span></button>
+<button class="nav" data-page="storage">▤ <span>Image Storage</span></button>
+<button class="nav" data-page="communication">⇄ <span>Komunikasi</span></button>
+<button class="nav" data-page="capture-images">▧ <span>Capture Images</span></button>
+<button class="nav" data-page="yolo-model">◉ <span>KALARRA AI Model Settings</span></button>
+<button class="nav" data-page="logs">≡ <span>System Logs</span></button>
+</nav>
+
+<div class="sidebar-foot">KALARRA VISION • v2.0</div>
+
+</aside>
+
+<div class="main">
+
+<header class="topbar">
+<span>INDUSTRIAL VISION CONTROL SYSTEM</span>
+<span id="clock"></span>
+</header>
+
+<main class="content">
+
+<div class="heading">
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<p id="pageSubtitle">Multi-camera live monitoring</p>
+</div>
+<div class="header-actions">
+<span id="connectionSummary" class="tag">0 / 8 Cameras</span>
+<span id="sdkStatus" class="tag">MVS SDK</span>
+</div>
+</div>
+
+<div id="notice" class="notice" hidden></div>
+
+<!-- DASHBOARD -->
+<section class="page active" id="page-dashboard">
+<div class="toolbar">
+<span>LIVE CAMERA MONITOR</span>
+<div class="actions">
+<button id="startAll" class="btn primary">▶ START ALL</button>
+<button id="stopAll" class="btn danger">■ STOP ALL</button>
+</div>
+</div>
+
+<div class="tcp-monitor">
+<h3>TCP Client Monitor</h3>
+<div id="tcpStatus">TCP: checking...</div>
+<pre id="tcpLog">No data received</pre>
+</div>
+
+<div id="cameraGrid" class="camera-grid"></div>
+<div class="empty" id="emptyDashboard">Belum ada kamera terdaftar. Buka menu <b>Device Camera</b> untuk menambahkan kamera.</div>
+<p class="hint">Klik panel kamera untuk memperbesar. Maksimal 8 kamera tampil bersamaan.</p>
+</section>
+
+<!-- DEVICE CAMERA -->
+<section class="page" id="page-device">
+
+<div class="panel">
+<div class="panel-title">
+<h2>Device Management</h2>
+<div class="actions">
+<button id="scanBtn" class="btn">↻ Scan Camera</button>
+<button id="addBtn" class="btn primary">＋ Add Camera</button>
+</div>
+</div>
+<p class="hint">Daftarkan kamera GigE/USB3 melalui MVS SDK. Kamera disimpan berdasarkan serial number. Maksimal 8 kamera.</p>
+<div id="deviceList" class="device-list"></div>
+</div>
+
+<div class="panel">
+<h2>Camera Information</h2>
+<div id="cameraInfo" class="details">Pilih kamera dari daftar.</div>
+<div class="actions topgap">
+<button id="deviceStart" class="btn primary">▶ Start Camera</button>
+<button id="deviceStop" class="btn danger">■ Stop Camera</button>
+<button id="removeBtn" class="btn">Remove Camera</button>
+</div>
+</div>
+
+</section>
+
+<!-- TRIGGER SETTINGS -->
+<section class="page" id="page-trigger">
+<div class="panel">
+<h2>Trigger Configuration</h2>
+
+<div class="form-layout">
+<label>Camera Device<select class="camera-select" id="triggerCamera"></select></label>
+<label>Trigger Mode<select id="triggerMode"><option value="software">Software Trigger</option><option value="hardware">Hardware Trigger</option></select></label>
+<label id="intervalRow">Interval (seconds, 3 decimals)<input id="interval" type="number" min="0.001" max="3600" step="0.001" value="3.000"></label>
+<label class="hardware-row" hidden>Trigger Input<select id="triggerLine"><option>Line0</option><option>Line1</option><option>Line2</option><option>Line3</option></select></label>
+<label class="hardware-row" hidden>Trigger Edge<select id="triggerEdge"><option>RisingEdge</option><option>FallingEdge</option></select></label>
+</div>
+
+<p class="hint">Contoh: 0.001 s = 1 ms, 0.125 s = 125 ms. Presisi waktu aktual bergantung pada kamera dan sistem operasi.</p>
+<div class="actions topgap">
+<button class="btn primary save-settings">Save Trigger Settings</button>
+<button class="btn primary start-selected">▶ START</button>
+<button class="btn danger stop-selected">■ STOP</button>
+</div>
+</div>
+</section>
+
+<!-- IMAGE SETTINGS -->
+<section class="page" id="page-image">
+<div class="panel">
+<h2>Image Settings</h2>
+
+<div class="form-layout">
+<label>Camera Device<select class="camera-select" id="imageCamera"></select></label>
+<label>Exposure Time (µs)<input id="exposure" type="number" min="1" step="1"></label>
+<label class="check"><input id="autoExposure" type="checkbox"> Auto Exposure</label>
+<label>Gain<input id="gain" type="number" step="0.1"></label>
+<label class="check"><input id="autoGain" type="checkbox"> Auto Gain</label>
+<label>Gamma<input id="gamma" type="number" step="0.1" min="0.1" max="4"></label>
+<label class="check"><input id="gammaEnabled" type="checkbox"> Enable Gamma</label>
+<label>Image Rotation<select id="rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+</div>
+
+<p class="hint">Rentang dan dukungan fitur Exposure/Gain/Gamma mengikuti model kamera yang terhubung.</p>
+<div class="actions topgap">
+<button id="loadMvsSettings" class="btn">↻ Load MVS Default</button>
+<p class="hint" id="mvsSettingsStatus">Source: MVS UserSet1 | STOP Camera sebelum mengubah parameter.</p>
+</div>
+</div>
+</section>
+
+<!-- IMAGE STORAGE -->
+<section class="page" id="page-storage">
+<div class="panel">
+<h2>Image Storage</h2>
+
+<div class="form-layout">
+<label>Camera Device<select class="camera-select" id="storageCamera"></select></label>
+<label>Save Folder<div class="input-combo"><input id="saveFolder" type="text"><button id="browseBtn" class="btn">Browse</button></div></label>
+<label>Image Format<select id="imageFormat"><option value="jpg">JPG</option><option value="png">PNG</option><option value="bmp">BMP</option></select></label>
+<label>Filename Prefix<input id="prefix" type="text"></label>
+<label>Save Mode<select id="saveMode"><option value="auto">Auto Save (each capture)</option><option value="manual">Manual Save</option></select></label>
+<label class="check"><input id="saveEnabled" type="checkbox"> Enable Saving</label>
+</div>
+
+<p class="hint">Setiap kamera otomatis menggunakan subfolder terpisah berdasarkan serial number.</p>
+<div class="actions topgap">
+<button class="btn primary save-settings">Save Storage Settings</button>
+<button id="manualSaveBtn" class="btn">Save Current Frame</button>
+</div>
+</div>
+</section>
+
+<!-- TCP COMMUNICATION -->
+<section class="page" id="page-communication">
+<div class="panel">
+<h2>TCP Server Communication</h2>
+<div class="form-layout">
+<label>Listen IP<input id="tcpIp" value="0.0.0.0"></label>
+<label>Port<input id="tcpPort" type="number" value="9000"></label>
+<label>Listening Timer (ms)<input id="tcpTimer" type="number" value="100"></label>
+</div>
+<div class="actions topgap">
+<button id="saveTcp" class="btn primary">Save Communication</button>
+</div>
+</div>
+</section>
+
+<!-- CAPTURE IMAGES -->
+<section class="page" id="page-capture-images">
+<div class="panel">
+<h2>Capture Images</h2>
+
+<div class="roi-box">
+<h3>ROI Editor (Mouse)</h3>
+<div id="roiView" style="position:relative;width:800px;max-width:100%;border:1px solid #aaa;background:#111;">
+<img id="roiLive" style="display:block;width:100%;height:auto;">
+<canvas id="roiCanvas" width="800" height="500" style="position:absolute;left:0;top:0;width:100%;height:100%;"></canvas>
+</div>
+<p class="hint">Klik dan drag pada gambar live untuk membuat ROI.</p>
+<div class="actions">
+<button id="drawRoi" class="btn">Draw ROI</button>
+<button id="clearRoi" class="btn">Clear ROI</button>
+<button id="saveRoi" class="btn primary">Save ROI</button>
+</div>
+</div>
+
+<div class="form-layout">
+<label>Horizontal Expand<input id="expandH" type="number" value="0"></label>
+<label>Vertical Expand<input id="expandV" type="number" value="0"></label>
+<label>NoRead Delay (ms)<input id="noreadDelay" type="number" value="100"></label>
+<label>Output Folder<div class="input-group"><input id="detectFolder" readonly><button id="browseDetectFolder" class="btn">Browse</button></div></label>
+</div>
+
+<p class="hint">ROI dan crop detection disimpan sebagai konfigurasi tambahan. FIFO CODE diterima dari TCP Client.</p>
+<div class="actions">
+<button id="manualCapture" class="btn primary">Capture Image</button>
+</div>
+</div>
+</section>
+
+<!-- KALARRA AI MODEL SETTINGS -->
+<section class="page" id="page-yolo-model">
+<div class="panel">
+<h2>KALARRA AI Model Settings</h2>
+<p class="hint">Pilih model AI untuk inspeksi. STOP kamera dan tunggu antrean TCP selesai sebelum mengganti model.</p>
+
+<div class="form-layout">
+<label>Active AI Model
+<select id="yoloModelSelect">
+<option value="lama">KALARRA AI - Model Label (best.pt)</option>
+<option value="baru">KALARRA AI - Model Print (best_baru.pt)</option>
+</select>
+</label>
+</div>
+
+<p id="yoloModelStatus" class="hint">Loading AI model status...</p>
+
+<div class="actions topgap">
+<button id="saveYoloModel" class="btn primary">Save AI Model</button>
+</div>
+</div>
+</section>
+
+<!-- SYSTEM LOGS -->
+<section class="page" id="page-logs">
+<div class="panel">
+<h2>System Logs</h2>
+<table>
+<thead><tr><th>Time</th><th>Level</th><th>Message</th></tr></thead>
+<tbody id="logRows"></tbody>
+</table>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<!-- ADD CAMERA MODAL -->
+<div class="modal" id="modal" hidden>
+<div class="modal-box">
+<h2>Add Camera</h2>
+<p class="hint">Pilih kamera yang terdeteksi MVS SDK.</p>
+<label>Available Device<select id="deviceSelect"></select></label>
+<label>Camera Name<input id="newCameraName" placeholder="CAMERA 02"></label>
+<div class="actions topgap">
+<button id="cancelModal" class="btn">Cancel</button>
+<button id="confirmAdd" class="btn primary">Register Camera</button>
+</div>
+</div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

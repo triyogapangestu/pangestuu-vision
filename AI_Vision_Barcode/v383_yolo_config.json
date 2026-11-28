@@ -1,0 +1,10 @@
+{
+  "model": "C:\\projectgresik\\model\\best.pt",
+  "device": "cpu",
+  "target_class": "Label",
+  "confidence": 0.5,
+  "imgsz": 416,
+  "output_folder": "C:\\projectgresik\\kalarra_vision_with_tcp_capture_v3_8_3\\out",
+  "crop_horizontal": 50,
+  "crop_vertical": 50
+}

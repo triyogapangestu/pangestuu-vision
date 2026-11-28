@@ -1,0 +1,6 @@
+{
+  "model": "C:\\projectgresik\\model\\best.pt",
+  "class": "label",
+  "confidence": 0.5,
+  "save_detection_image": true
+}

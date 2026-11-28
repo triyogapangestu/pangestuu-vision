@@ -1,0 +1,6 @@
+{
+  "qr_detection": true,
+  "position_tolerance_pixel": 30,
+  "save_ng_image": true,
+  "counter_enable": true
+}
