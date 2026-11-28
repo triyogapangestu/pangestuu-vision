@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="id" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌊 Dashboard Desalinasi Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== CSS LENGKAP ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #f0f4f9;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #0a2a4a;
+            --text-primary: #1a2332;
+            --text-secondary: #6a7f9f;
+            --text-light: #8a9fbf;
+            --border-color: #e8ecf1;
+            --accent-orange: #f97316;
+            --accent-blue: #2563eb;
+            --accent-green: #059669;
+            --accent-red: #dc2626;
+            --accent-purple: #7c3aed;
+            --accent-yellow: #eab308;
+            --accent-teal: #0d9488;
+            --transition: all 0.3s;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0a1628;
+            --bg-secondary: #1a2332;
+            --bg-sidebar: #050d1a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-light: #64748b;
+            --border-color: #2a3a50;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); display: flex; min-height: 100vh; transition: var(--transition); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--border-color); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--text-light); border-radius: 10px; }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar { width: 250px; background: var(--bg-sidebar); display: flex; flex-direction: column; padding: 24px 16px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 1000; transition: var(--transition); overflow-y: auto; }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 20px; }
+        .sidebar-logo i { font-size: 28px; color: #4fc3f7; background: rgba(79,195,247,0.12); padding: 10px; border-radius: 14px; }
+        .sidebar-logo .logo-text { font-size: 20px; font-weight: 800; color: #fff; display: block; }
+        .sidebar-logo .logo-sub { display: block; font-size: 10px; font-weight: 400; color: rgba(255,255,255,0.4); }
+        .sidebar-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 14px; font-weight: 500; transition: var(--transition); cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; font-family: inherit; }
+        .nav-item i { width: 20px; font-size: 16px; text-align: center; }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
+        .nav-item.active { background: rgba(79,195,247,0.12); color: #4fc3f7; }
+        .nav-item .badge { margin-left: auto; background: #f97316; color: #fff; font-size: 10px; padding: 2px 10px; border-radius: 20px; font-weight: 600; }
+        .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 16px; margin-top: auto; }
+        .user-info { display: flex; align-items: center; gap: 12px; padding: 8px 4px; }
+        .user-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #f97316, #fb923c); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+        .user-name { font-size: 14px; font-weight: 600; color: #fff; }
+        .user-role { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+        /* ===== MAIN ===== */
+        .main-content { margin-left: 250px; padding: 20px 28px; flex: 1; min-height: 100vh; transition: var(--transition); }
+
+        .top-header { display: flex; justify-content: space-between; align-items: center; padding: 0 0 16px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .header-left h1 { font-size: 24px; font-weight: 800; color: var(--text-primary); }
+        .header-sub { font-size: 14px; color: var(--text-light); font-weight: 400; margin-left: 8px; }
+        .header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .header-time-wrapper { display: flex; flex-direction: column; align-items: flex-end; }
+        .header-date { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .header-time { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+        .theme-toggle { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-primary); transition: var(--transition); font-size: 18px; }
+        .theme-toggle:hover { transform: rotate(30deg); border-color: var(--accent-orange); }
+        .lang-select { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+        .status-badge { padding: 6px 16px 6px 12px; border-radius: 30px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .status-badge.online { background: #ecfdf5; color: #059669; }
+        .status-badge.offline { background: #fef2f2; color: #dc2626; }
+        .status-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; animation: pulse 2s infinite; }
+        .status-badge.offline .dot { background: #dc2626; animation: none; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+        .header-profile { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--text-primary); }
+        .avatar-sm { width: 32px; height: 32px; background: linear-gradient(135deg, #f97316, #fb923c); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 12px; }
+
+        .control-bar { background: var(--bg-secondary); border-radius: 16px; padding: 16px 24px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; transition: var(--transition); }
+        .control-bar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .control-label { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+        .control-label i { color: var(--accent-orange); margin-right: 6px; }
+        .mode-toggle { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
+        .mode-btn { padding: 6px 18px; border: none; background: var(--bg-primary); color: var(--text-secondary); font-weight: 600; font-size: 12px; cursor: pointer; transition: var(--transition); font-family: inherit; }
+        .mode-btn.active { background: var(--accent-orange); color: #fff; }
+        .mode-btn:hover:not(.active) { background: var(--border-color); }
+        .mode-status { font-weight: 700; font-size: 14px; padding: 4px 16px; border-radius: 20px; }
+        .mode-status.auto { background: #ecfdf5; color: #059669; }
+        .mode-status.manual { background: #fef3e8; color: var(--accent-orange); }
+        .control-bar-right { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-system { padding: 8px 24px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; transition: var(--transition); font-family: inherit; display: flex; align-items: center; gap: 8px; }
+        .btn-system:hover { transform: scale(1.04); }
+        .btn-system:active { transform: scale(0.96); }
+        .btn-start { background: var(--accent-orange); color: #fff; box-shadow: 0 4px 15px rgba(249,115,22,0.25); }
+        .btn-start:hover { background: #ea580c; }
+        .btn-stop { background: var(--accent-red); color: #fff; box-shadow: 0 4px 15px rgba(220,38,38,0.2); }
+        .btn-stop:hover { background: #b91c1c; }
+        .btn-reset { background: var(--accent-blue); color: #fff; box-shadow: 0 4px 15px rgba(37,99,235,0.2); }
+        .btn-reset:hover { background: #1d4ed8; }
+
+        .quality-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px 24px; border: 1px solid var(--border-color); margin-bottom: 24px; display: flex; align-items: center; gap: 30px; flex-wrap: wrap; transition: var(--transition); }
+        .score-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 32px; color: #fff; position: relative; flex-shrink: 0; }
+        .score-circle .score-label { font-size: 11px; font-weight: 600; opacity: 0.9; }
+        .score-details { display: flex; gap: 24px; flex-wrap: wrap; flex: 1; }
+        .score-item { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+        .score-item .icon { font-size: 18px; }
+        .score-item .status-good { color: var(--accent-green); }
+        .score-item .status-warning { color: var(--accent-orange); }
+        .score-item .status-danger { color: var(--accent-red); }
+
+        /* ===== STATS ===== */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--bg-secondary); padding: 18px 22px; border-radius: 16px; display: flex; align-items: center; gap: 16px; border: 1px solid var(--border-color); transition: var(--transition); }
+        .stat-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); transform: translateY(-2px); }
+        .stat-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .stat-icon.blue { background: #eff6ff; color: var(--accent-blue); }
+        .stat-icon.orange { background: #fef3e8; color: var(--accent-orange); }
+        .stat-icon.purple { background: #f5f3ff; color: var(--accent-purple); }
+        .stat-icon.green { background: #ecfdf5; color: var(--accent-green); }
+        .stat-icon.pink { background: #fdf2f8; color: #db2777; }
+        .stat-icon.teal { background: #ecfdf5; color: var(--accent-teal); }
+        .stat-icon.red { background: #fef2f2; color: var(--accent-red); }
+        .stat-icon.yellow { background: #fef3e8; color: var(--accent-yellow); }
+        .stat-info { display: flex; flex-direction: column; flex: 1; }
+        .stat-label { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .stat-value { font-size: 22px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+        .stat-unit { font-size: 13px; font-weight: 400; color: var(--text-light); }
+        .stat-status { font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; flex-shrink: 0; }
+        .stat-status.good { background: #ecfdf5; color: var(--accent-green); }
+        .stat-status.warning { background: #fef3e8; color: var(--accent-orange); }
+        .stat-status.danger { background: #fef2f2; color: var(--accent-red); }
+        .stat-status.idle { background: var(--border-color); color: var(--text-secondary); }
+
+        .section-label { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+        .section-label i { color: var(--accent-orange); }
+        .section-label .line { flex: 1; height: 1px; background: var(--border-color); }
+
+        .sensor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+        .sensor-card { background: var(--bg-secondary); border-radius: 14px; padding: 16px 18px; border: 1px solid var(--border-color); text-align: center; transition: var(--transition); position: relative; overflow: hidden; }
+        .sensor-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+        .sensor-card.orange-border::before { background: linear-gradient(90deg, var(--accent-orange), #fb923c); }
+        .sensor-card.blue-border::before { background: linear-gradient(90deg, var(--accent-blue), #60a5fa); }
+        .sensor-card.red-border::before { background: linear-gradient(90deg, var(--accent-red), #f87171); }
+        .sensor-card.green-border::before { background: linear-gradient(90deg, var(--accent-green), #4ade80); }
+        .sensor-card.teal-border::before { background: linear-gradient(90deg, var(--accent-teal), #2dd4bf); }
+        .sensor-card.yellow-border::before { background: linear-gradient(90deg, var(--accent-yellow), #fbbf24); }
+        .sensor-card.purple-border::before { background: linear-gradient(90deg, var(--accent-purple), #a78bfa); }
+        .sensor-card.pink-border::before { background: linear-gradient(90deg, #db2777, #f472b6); }
+        .sensor-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); transform: translateY(-2px); }
+        .sensor-icon { font-size: 22px; margin-bottom: 4px; display: block; }
+        .sensor-name { font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
+        .sensor-value { font-size: 26px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+        .sensor-value .sensor-unit { font-size: 12px; font-weight: 400; color: var(--text-light); }
+        .sensor-status { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-top: 4px; }
+        .sensor-status.good { color: var(--accent-green); }
+        .sensor-status.warning { color: var(--accent-orange); }
+        .sensor-status.danger { color: var(--accent-red); }
+
+        .actuator-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px 24px; border: 1px solid var(--border-color); margin-bottom: 24px; transition: var(--transition); }
+        .manual-hint { font-size: 12px; color: var(--text-light); font-weight: 400; margin-left: 8px; }
+        .manual-hint.active { color: var(--accent-orange); font-weight: 600; }
+        .actuator-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+        .actuator-card { background: var(--bg-primary); padding: 16px 18px; border-radius: 12px; text-align: center; border: 1px solid var(--border-color); transition: var(--transition); }
+        .actuator-name { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+        .actuator-name i { margin-right: 6px; color: var(--accent-orange); }
+        .actuator-status { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+        .actuator-status.on { color: var(--accent-green); }
+        .actuator-status.off { color: var(--text-light); }
+        .actuator-status.open { color: var(--accent-orange); }
+        .actuator-buttons { display: flex; gap: 8px; justify-content: center; }
+        .actuator-buttons button { padding: 6px 18px; border: none; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; transition: var(--transition); font-family: inherit; }
+        .actuator-buttons button:hover:not(:disabled) { transform: scale(1.05); }
+        .actuator-buttons button:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+        .btn-on { background: #ecfdf5; color: var(--accent-green); border: 1px solid #d1fae5; }
+        .btn-on:hover:not(:disabled) { background: #d1fae5; }
+        .btn-off { background: #fef2f2; color: var(--accent-red); border: 1px solid #fecaca; }
+        .btn-off:hover:not(:disabled) { background: #fecaca; }
+
+        @keyframes pulse-on { 0%, 100% { box-shadow: 0 0 15px rgba(5,150,105,0.3); transform: scale(1); } 50% { box-shadow: 0 0 35px rgba(5,150,105,0.6); transform: scale(1.02); } }
+        @keyframes pulse-heater { 0%, 100% { box-shadow: 0 0 15px rgba(249,115,22,0.3); transform: scale(1); } 50% { box-shadow: 0 0 40px rgba(249,115,22,0.6); transform: scale(1.02); } }
+        @keyframes pulse-solenoid { 0%, 100% { box-shadow: 0 0 15px rgba(255,170,0,0.3); transform: scale(1); } 50% { box-shadow: 0 0 40px rgba(255,170,0,0.6); transform: scale(1.02); } }
+        .actuator-card.on-pompa { border: 2px solid #00c896 !important; background: linear-gradient(135deg, #ecfdf5, #d1fae5) !important; animation: pulse-on 1.5s ease-in-out infinite; }
+        .actuator-card.on-heater { border: 2px solid var(--accent-orange) !important; background: linear-gradient(135deg, #fff7ed, #fed7aa) !important; animation: pulse-heater 1.2s ease-in-out infinite; }
+        .actuator-card.on-solenoid { border: 2px solid var(--accent-yellow) !important; background: linear-gradient(135deg, #fefce8, #fef08a) !important; animation: pulse-solenoid 1.5s ease-in-out infinite; }
+        .actuator-card.off { border: 1px solid var(--border-color) !important; background: var(--bg-primary) !important; opacity: 0.85; }
+
+        .setpoint-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px 24px; border: 1px solid var(--border-color); margin-bottom: 24px; transition: var(--transition); }
+        .setpoint-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px; }
+        .setpoint-item { display: flex; align-items: center; gap: 12px; background: var(--bg-primary); padding: 12px 16px; border-radius: 10px; }
+        .setpoint-item label { font-size: 13px; font-weight: 600; color: var(--text-secondary); min-width: 80px; }
+        .setpoint-item input { width: 80px; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; font-weight: 600; background: var(--bg-secondary); color: var(--text-primary); text-align: center; }
+        .setpoint-item .unit { font-size: 12px; color: var(--text-light); font-weight: 500; }
+        .setpoint-item button { padding: 6px 14px; border: none; border-radius: 8px; background: var(--accent-blue); color: #fff; font-weight: 600; font-size: 12px; cursor: pointer; transition: var(--transition); }
+        .setpoint-item button:hover { opacity: 0.8; }
+
+        /* ===== CHART ===== */
+        .chart-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px 24px; border: 1px solid var(--border-color); margin-bottom: 24px; transition: var(--transition); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+        .chart-header h3 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .chart-header h3 i { color: var(--accent-orange); margin-right: 8px; }
+        .chart-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .chart-btn { 
+            padding: 5px 14px; 
+            border: 1px solid var(--border-color); 
+            background: var(--bg-primary); 
+            color: var(--text-secondary); 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 12px; 
+            font-weight: 500; 
+            transition: var(--transition); 
+            font-family: inherit; 
+            position: relative;
+        }
+        .chart-btn:hover { border-color: var(--text-light); color: var(--text-primary); }
+        .chart-btn.active { 
+            background: #f0f7ff; 
+            border-color: var(--accent-blue); 
+            color: var(--accent-blue); 
+            box-shadow: 0 0 20px rgba(37,99,235,0.15);
+            transform: scale(1.03);
+        }
+        .chart-btn.active::after {
+            content: ' ●';
+            font-size: 10px;
+            color: var(--accent-blue);
+        }
+        .chart-btn#btnDaya.active {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+            box-shadow: 0 0 20px rgba(220,38,38,0.15);
+        }
+        .chart-btn#btnDaya.active::after {
+            content: ' ⚡';
+            color: var(--accent-red);
+        }
+
+        .chart-container { height: 280px; position: relative; }
+        .chart-container-sm { height: 220px; position: relative; }
+
+        /* ===== ANIMASI UNTUK GRAFIK ===== */
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(249,115,22,0.6)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 20px rgba(249,115,22,1)); transform: scale(1.3); }
+        }
+
+        /* Highlight row di tabel */
+        .history-table tr.found-row td {
+            background: rgba(249,115,22,0.1);
+            border-left: 3px solid var(--accent-orange);
+            animation: highlightRow 1s ease 3;
+        }
+        @keyframes highlightRow {
+            0%, 100% { background: rgba(249,115,22,0.05); }
+            50% { background: rgba(249,115,22,0.25); }
+        }
+
+        .history-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px 24px; border: 1px solid var(--border-color); margin-bottom: 24px; transition: var(--transition); }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+        .history-header h3 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .history-header h3 i { color: var(--accent-orange); margin-right: 8px; }
+        .history-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .history-actions button { padding: 6px 16px; border: none; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; transition: var(--transition); font-family: inherit; }
+        .btn-export { background: #eff6ff; color: var(--accent-blue); }
+        .btn-export:hover { background: #dbeafe; }
+        .btn-pdf { background: #fef2f2; color: var(--accent-red); }
+        .btn-pdf:hover { background: #fecaca; }
+        .btn-clear { background: #fef2f2; color: var(--accent-red); }
+        .btn-clear:hover { background: #fecaca; }
+        .history-count { font-size: 13px; color: var(--text-light); }
+
+        /* ===== FILTER 1 BARIS ===== */
+        .filter-bar { 
+            display: flex; 
+            flex-wrap: wrap; 
+            align-items: end; 
+            gap: 8px; 
+            padding: 12px 16px; 
+            background: var(--bg-primary); 
+            border-radius: 10px; 
+            margin-bottom: 16px; 
+        }
+        .filter-item { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 3px; 
+        }
+        .filter-item label { 
+            font-size: 10px; 
+            font-weight: 600; 
+            color: var(--text-secondary); 
+            text-transform: uppercase; 
+            letter-spacing: 0.3px; 
+        }
+        .filter-item input, 
+        .filter-item select { 
+            padding: 5px 8px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 5px; 
+            font-size: 12px; 
+            background: var(--bg-secondary); 
+            color: var(--text-primary); 
+            font-family: inherit; 
+        }
+        .filter-item input[type="date"] { width: 130px; }
+        .filter-item input[type="number"] { width: 80px; }
+        .filter-item input[type="time"] { width: 100px; }
+        .filter-item select { min-width: 110px; }
+        
+        .filter-btn { 
+            padding: 5px 14px; 
+            border: none; 
+            border-radius: 5px; 
+            font-weight: 600; 
+            font-size: 12px; 
+            cursor: pointer; 
+            transition: var(--transition); 
+            font-family: inherit; 
+            height: 32px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .filter-btn.btn-filter { background: var(--accent-blue); color: #fff; }
+        .filter-btn.btn-filter:hover { opacity: 0.8; }
+        .filter-btn.btn-reset { background: var(--accent-orange); color: #fff; }
+        .filter-btn.btn-reset:hover { opacity: 0.8; }
+        .filter-result-text { 
+            font-size: 12px; 
+            font-weight: 600; 
+            color: var(--accent-green);
+            padding: 4px 12px;
+            background: #ecfdf5;
+            border-radius: 6px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .filter-result { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+        .filter-result .stat-card { padding: 12px 16px; }
+        .filter-result .stat-value { font-size: 18px; }
+        .filter-result .stat-label { font-size: 10px; }
+
+        .history-table-wrapper { overflow-x: auto; max-height: 300px; overflow-y: auto; border-radius: 10px; border: 1px solid var(--border-color); }
+        .history-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
+        .history-table thead { position: sticky; top: 0; z-index: 10; }
+        .history-table th { background: var(--bg-primary); color: var(--text-secondary); padding: 10px 14px; text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--border-color); white-space: nowrap; }
+        .history-table td { padding: 8px 14px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+        .history-table tr:hover td { background: var(--bg-primary); }
+
+        .state-badge { padding: 3px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .state-idle { background: var(--border-color); color: var(--text-secondary); }
+        .state-filling { background: #eff6ff; color: var(--accent-blue); }
+        .state-heating { background: #fef3e8; color: var(--accent-orange); }
+        .state-desalination { background: #ecfdf5; color: var(--accent-green); }
+        .state-draining { background: #fef2f2; color: var(--accent-red); }
+        .state-complete { background: #f5f3ff; color: var(--accent-purple); }
+        .status-on { color: var(--accent-green); font-weight: 600; }
+        .status-off { color: var(--text-light); }
+        .status-open { color: var(--accent-orange); font-weight: 600; }
+
+        .activity-section { background: var(--bg-secondary); border-radius: 16px; padding: 20px 24px; border: 1px solid var(--border-color); margin-bottom: 24px; transition: var(--transition); }
+        .activity-list { max-height: 150px; overflow-y: auto; margin-top: 12px; }
+        .activity-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+        .activity-item .time { color: var(--text-light); font-weight: 500; min-width: 70px; }
+        .activity-item .icon { font-size: 14px; }
+        .activity-item .text { color: var(--text-primary); }
+
+        .footer { display: flex; justify-content: space-between; padding: 16px 0 0 0; margin-top: 20px; border-top: 1px solid var(--border-color); font-size: 13px; color: var(--text-light); flex-wrap: wrap; gap: 8px; }
+
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: 400px; width: 100%; }
+        .toast { background: var(--bg-secondary); padding: 14px 24px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); border: 1px solid var(--border-color); color: var(--text-primary); font-weight: 500; animation: slideInRight 0.3s ease; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+        .toast.success { border-left: 4px solid var(--accent-green); }
+        .toast.error { border-left: 4px solid var(--accent-red); }
+        .toast.warning { border-left: 4px solid var(--accent-orange); }
+        .toast.info { border-left: 4px solid var(--accent-blue); }
+        @keyframes slideInRight { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .sensor-grid { grid-template-columns: repeat(2, 1fr); }
+            .filter-result { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: 68px; padding: 16px 8px; }
+            .sidebar-logo { justify-content: center; padding-bottom: 16px; margin-bottom: 12px; }
+            .sidebar-logo .logo-text, .sidebar-logo .logo-sub { display: none; }
+            .sidebar-logo i { font-size: 22px; padding: 10px; margin: 0; }
+            .nav-item { justify-content: center; padding: 10px; }
+            .nav-item span { display: none; }
+            .nav-item .badge { display: none; }
+            .nav-item i { font-size: 18px; margin: 0; width: auto; }
+            .sidebar-footer .user-info .user-name, .sidebar-footer .user-info .user-role { display: none; }
+            .sidebar-footer .user-info { justify-content: center; }
+            .sidebar-footer .user-avatar { width: 36px; height: 36px; font-size: 12px; }
+            .sidebar-footer a { font-size: 12px !important; padding: 8px !important; text-align: center !important; }
+            .sidebar-footer a i { margin-right: 0 !important; }
+            .sidebar-footer a span { display: none !important; }
+            .main-content { margin-left: 68px; padding: 16px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .sensor-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .filter-result { grid-template-columns: 1fr; }
+            .filter-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+            .filter-item input, .filter-item select { width: 100% !important; }
+            .filter-item input[type="date"] { width: 100% !important; }
+            .filter-item input[type="number"] { width: 100% !important; }
+            .filter-item input[type="time"] { width: 100% !important; }
+            .filter-btn { justify-content: center; }
+            .actuator-grid { grid-template-columns: 1fr; }
+            .top-header { flex-direction: column; align-items: flex-start; }
+            .header-right { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+            .header-left h1 { font-size: 20px; }
+            .history-table { font-size: 11px; min-width: 600px; }
+            .stat-value { font-size: 18px; }
+            .stat-card { padding: 14px 16px; }
+            .stat-icon { width: 40px; height: 40px; font-size: 16px; }
+            .sensor-value { font-size: 20px; }
+            .score-circle { width: 80px; height: 80px; font-size: 26px; }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .sensor-grid { grid-template-columns: 1fr; }
+            .header-left h1 { font-size: 16px; }
+            .header-sub { display: none; }
+            .btn-system { padding: 6px 14px; font-size: 11px; }
+            .control-bar { padding: 12px 16px; }
+            .mode-btn { padding: 4px 12px; font-size: 11px; }
+            .chart-container { height: 200px; }
+            .chart-container-sm { height: 180px; }
+            .history-table { font-size: 10px; min-width: 500px; }
+            .score-circle { width: 70px; height: 70px; font-size: 22px; }
+        }
+
+        [data-theme="dark"] .stat-icon.blue { background: #1a2a4a; color: #60a5fa; }
+        [data-theme="dark"] .stat-icon.orange { background: #2a1a0a; color: #fb923c; }
+        [data-theme="dark"] .stat-icon.purple { background: #1a1a3a; color: #a78bfa; }
+        [data-theme="dark"] .stat-icon.green { background: #0a2a1a; color: #4ade80; }
+        [data-theme="dark"] .stat-icon.pink { background: #2a1a2a; color: #f472b6; }
+        [data-theme="dark"] .stat-icon.red { background: #2a0a0a; color: #f87171; }
+        [data-theme="dark"] .mode-status.auto { background: #0a2a1a; color: #4ade80; }
+        [data-theme="dark"] .mode-status.manual { background: #2a1a0a; color: #fb923c; }
+        [data-theme="dark"] .status-badge.online { background: #0a2a1a; color: #4ade80; }
+        [data-theme="dark"] .status-badge.offline { background: #2a0a0a; color: #f87171; }
+        [data-theme="dark"] .actuator-card.on-pompa { background: linear-gradient(135deg, #0a2a1a, #0a3a2a) !important; border-color: #4ade80 !important; }
+        [data-theme="dark"] .actuator-card.on-heater { background: linear-gradient(135deg, #2a1a0a, #3a2a0a) !important; border-color: #fb923c !important; }
+        [data-theme="dark"] .actuator-card.on-solenoid { background: linear-gradient(135deg, #2a2a0a, #3a3a0a) !important; border-color: #fbbf24 !important; }
+        [data-theme="dark"] .btn-on { background: #0a2a1a; color: #4ade80; border-color: #0a3a2a; }
+        [data-theme="dark"] .btn-off { background: #2a0a0a; color: #f87171; border-color: #3a0a0a; }
+        [data-theme="dark"] .chart-btn.active { background: #1a2a4a; border-color: #60a5fa; color: #60a5fa; }
+        [data-theme="dark"] .filter-result-text { background: #0a2a1a; color: #4ade80; }
+        [data-theme="dark"] .history-table tr.found-row td { background: rgba(249,115,22,0.15); }
+    </style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <i class="fas fa-water"></i>
+        <div>
+            <span class="logo-text">Desalinasi</span>
+            <span class="logo-sub">Monitoring System</span>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" onclick="showMenu('monitoring', this)">
+            <i class="fas fa-th-large"></i><span>Monitoring</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showMenu('riwayat', this)">
+            <i class="fas fa-history"></i><span>Riwayat</span>
+            <span class="badge" id="historyBadge">0</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showMenu('pengaturan', this)">
+            <i class="fas fa-sliders-h"></i><span>Pengaturan</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar">MWR</div>
+            <div>
+                <div class="user-name">WAHYU</div>
+                <div class="user-role">Administrator</div>
+            </div>
+        </div>
+        <a href="/logout" style="display:block;margin-top:15px;padding:10px;background:#dc2626;color:white;text-align:center;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;">
+            <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+        </a>
+    </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main-content">
+
+    <!-- HEADER -->
+    <header class="top-header">
+        <div class="header-left">
+            <h1>Dashboard Monitoring</h1>
+            <span class="header-sub">Desalinasi Air Laut Otomatis</span>
+        </div>
+        <div class="header-right">
+            <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+                <option value="id">🇮🇩 Indonesia</option>
+                <option value="en">🇬🇧 English</option>
+            </select>
+            <button class="theme-toggle" onclick="toggleDarkMode()" title="Toggle Theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+            <span class="status-badge online" id="statusBadge">
+                <span class="dot"></span> Sistem Aktif
+            </span>
+            <div class="header-time-wrapper">
+                <span class="header-date" id="date">--/--/----</span>
+                <span class="header-time" id="clock">--:--:--</span>
+            </div>
+            <div class="header-profile">
+                <span>WAHYU</span>
+                <div class="avatar-sm">MWR</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTROL BAR -->
+    <div class="control-bar">
+        <div class="control-bar-left">
+            <span class="control-label"><i class="fas fa-cogs"></i> Mode Sistem</span>
+            <div class="mode-toggle">
+                <button onclick="setMode('AUTO')" class="mode-btn active" id="btnAuto">AUTO</button>
+                <button onclick="setMode('MANUAL')" class="mode-btn" id="btnManual">MANUAL</button>
+            </div>
+            <span class="mode-status auto" id="modeStatus">AUTO</span>
+        </div>
+        <div class="control-bar-right">
+            <button onclick="sendCommand('start')" class="btn-system btn-start">
+                <i class="fas fa-play"></i> START
+            </button>
+            <button onclick="sendCommand('stop')" class="btn-system btn-stop">
+                <i class="fas fa-stop"></i> STOP
+            </button>
+            <button onclick="sendCommand('reset')" class="btn-system btn-reset">
+                <i class="fas fa-undo"></i> RESET
+            </button>
+        </div>
+    </div>
+
+    <!-- QUALITY SCORE -->
+    <div class="quality-section" id="qualitySection">
+        <div class="score-circle" id="scoreCircle" style="background:linear-gradient(135deg,#059669,#34d399);">
+            <span id="qualityScore">92</span>
+            <span class="score-label">Kualitas Air</span>
+        </div>
+        <div class="score-details">
+            <div class="score-item"><span class="icon">🧪</span> TDS: <span id="scoreTDS" class="status-good">Baik</span></div>
+            <div class="score-item"><span class="icon">🧫</span> pH: <span id="scorePH" class="status-good">Normal</span></div>
+            <div class="score-item"><span class="icon">🌡️</span> Suhu: <span id="scoreSuhu" class="status-good">Ideal</span></div>
+            <div class="score-item"><span class="icon">💧</span> Level: <span id="scoreLevel" class="status-good">Aman</span></div>
+            <div class="score-item"><span class="icon">⚡</span> Daya: <span id="scoreDaya" class="status-warning">Normal</span></div>
+        </div>
+    </div>
+
+    <!-- STATISTIK -->
+    <section class="stats-grid">
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-tint"></i></div><div class="stat-info"><span class="stat-label">TDS</span><span class="stat-value" id="tdsStat">0 <span class="stat-unit">ppm</span></span></div><div class="stat-status good" id="tdsStatus">RENDAH</div></div>
+        <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-flask"></i></div><div class="stat-info"><span class="stat-label">pH</span><span class="stat-value" id="phStat">0 <span class="stat-unit">pH</span></span></div><div class="stat-status good" id="phStatStatus">NORMAL</div></div>
+        <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-water"></i></div><div class="stat-info"><span class="stat-label">Level Air</span><span class="stat-value" id="levelStat">0 <span class="stat-unit">%</span></span></div><div class="stat-status good" id="levelStatus">TINGGI</div></div>
+        <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-thermometer-half"></i></div><div class="stat-info"><span class="stat-label">Suhu Wadah</span><span class="stat-value" id="suhuStat">0 <span class="stat-unit">°C</span></span></div><div class="stat-status good" id="suhuStatus">NORMAL</div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fas fa-bolt"></i></div><div class="stat-info"><span class="stat-label">Daya Heater</span><span class="stat-value" id="dayaStat">0 <span class="stat-unit">W</span></span></div><div class="stat-status warning" id="dayaStatus">AKTIF</div></div>
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-bolt"></i></div><div class="stat-info"><span class="stat-label">Tegangan</span><span class="stat-value" id="teganganStat">0 <span class="stat-unit">V</span></span></div><div class="stat-status good" id="teganganStatus">NORMAL</div></div>
+        <div class="stat-card"><div class="stat-icon pink"><i class="fas fa-bolt"></i></div><div class="stat-info"><span class="stat-label">Arus</span><span class="stat-value" id="arusStat">0 <span class="stat-unit">A</span></span></div><div class="stat-status good" id="arusStatus">NORMAL</div></div>
+        <div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-sun"></i></div><div class="stat-info"><span class="stat-label">Intensitas Cahaya</span><span class="stat-value" id="luxStat">0 <span class="stat-unit">lux</span></span></div><div class="stat-status good" id="luxStatus">NORMAL</div></div>
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-water"></i></div><div class="stat-info"><span class="stat-label">Pompa 2</span><span class="stat-value" id="pompa2Stat">OFF</span></div><div class="stat-status idle" id="pompa2Status">IDLE</div></div>
+        <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-chart-bar"></i></div><div class="stat-info"><span class="stat-label">Total Air Hasil</span><span class="stat-value" id="totalAirStat">0 <span class="stat-unit">L</span></span></div><div class="stat-status idle" id="totalAirStatus">HARI INI</div></div>
+    </section>
+
+    <!-- SENSOR GRID -->
+    <div class="section-label"><i class="fas fa-microchip"></i> Sensor Monitoring <span class="line"></span></div>
+    <section class="sensor-grid" id="sensorGrid"></section>
+
+    <!-- SETPOINT -->
+    <div class="setpoint-section" id="setpointSection">
+        <div class="section-label" style="margin-bottom:0;"><i class="fas fa-sliders-h"></i> Setpoint Kontrol <span class="line"></span></div>
+        <div class="setpoint-grid">
+            <div class="setpoint-item"><label>🎯 Target Suhu</label><input type="number" id="setSuhu" value="60" min="30" max="80"><span class="unit">°C</span><button onclick="saveSetpoint('suhu')">Simpan</button></div>
+            <div class="setpoint-item"><label>🎯 Target TDS</label><input type="number" id="setTDS" value="500" min="100" max="1000"><span class="unit">ppm</span><button onclick="saveSetpoint('tds')">Simpan</button></div>
+            <div class="setpoint-item"><label>🎯 Level Min</label><input type="number" id="setLevel" value="2" min="1" max="5"><span class="unit">cm</span><button onclick="saveSetpoint('level')">Simpan</button></div>
+            <div class="setpoint-item"><label>🎛️ Dimmer</label><input type="number" id="setDimmer" value="50" min="0" max="100"><span class="unit">%</span><button onclick="saveSetpoint('dimmer')">Simpan</button></div>
+        </div>
+    </div>
+
+    <!-- AKTUATOR -->
+    <div class="actuator-section">
+        <div class="section-label" style="margin-bottom:0;"><i class="fas fa-gamepad"></i> Kontrol Aktuator Manual <span class="manual-hint" id="manualHint">(Mode AUTO)</span><span class="line"></span></div>
+        <div class="actuator-grid">
+            <div class="actuator-card" id="actuatorCardPompa"><div class="actuator-name"><i class="fas fa-water"></i> Pompa</div><div class="actuator-status off" id="actPompa">OFF</div><div class="actuator-buttons"><button onclick="controlActuator('pompa',1)" class="btn-on" id="btnPompaOn" disabled>ON</button><button onclick="controlActuator('pompa',0)" class="btn-off" id="btnPompaOff" disabled>OFF</button></div></div>
+            <div class="actuator-card" id="actuatorCardHeater"><div class="actuator-name"><i class="fas fa-fire"></i> Heater</div><div class="actuator-status off" id="actHeater">OFF</div><div class="actuator-buttons"><button onclick="controlActuator('heater',1)" class="btn-on" id="btnHeaterOn" disabled>ON</button><button onclick="controlActuator('heater',0)" class="btn-off" id="btnHeaterOff" disabled>OFF</button></div></div>
+            <div class="actuator-card" id="actuatorCardSolenoid"><div class="actuator-name"><i class="fas fa-valve"></i> Solenoid</div><div class="actuator-status off" id="actSolenoid">TUTUP</div><div class="actuator-buttons"><button onclick="controlActuator('solenoid',1)" class="btn-on" id="btnSolenoidOn" disabled>BUKA</button><button onclick="controlActuator('solenoid',0)" class="btn-off" id="btnSolenoidOff" disabled>TUTUP</button></div></div>
+            <div class="actuator-card" id="actuatorCardPompa2"><div class="actuator-name"><i class="fas fa-water"></i> Pompa 2</div><div class="actuator-status off" id="actPompa2">OFF</div><div class="actuator-buttons"><button onclick="controlPompa2(1)" class="btn-on" id="btnPompa2On">ON</button><button onclick="controlPompa2(0)" class="btn-off" id="btnPompa2Off">OFF</button></div></div>
+        </div>
+    </div>
+
+    <!-- ===== GRAFIK REAL-TIME ===== -->
+    <section class="chart-section">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-line"></i> Grafik Real-Time</h3>
+            <div class="chart-controls">
+                <button onclick="toggleChart('suhu')" class="chart-btn active" id="btnSuhu">🌡️ Suhu</button>
+                <button onclick="toggleChart('tds')" class="chart-btn" id="btnTds">🧪 TDS</button>
+                <button onclick="toggleChart('ph')" class="chart-btn" id="btnPh">🧫 pH</button>
+                <button onclick="toggleChart('daya')" class="chart-btn" id="btnDaya">⚡ Daya</button>
+                <button onclick="toggleChart('lux')" class="chart-btn" id="btnLux">☀️ Lux</button>
+                <button onclick="toggleChart('berat')" class="chart-btn" id="btnBerat">⚖️ Berat</button>
+                <button onclick="toggleChart('semua')" class="chart-btn" id="btnSemua">📊 Semua</button>
+            </div>
+        </div>
+        <div class="chart-container"><canvas id="mainChart"></canvas></div>
+    </section>
+
+    <!-- ===== HISTORY ===== -->
+    <section class="history-section" id="historySection">
+        <div class="history-header">
+            <h3><i class="fas fa-history"></i> Riwayat Data</h3>
+            <div class="history-actions">
+                <button onclick="exportData()" class="btn-export"><i class="fas fa-file-export"></i> Export</button>
+                <button onclick="exportPDF()" class="btn-pdf"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button onclick="clearHistory()" class="btn-clear"><i class="fas fa-trash"></i> Hapus</button>
+                <span class="history-count" id="historyCount">Total: 0 data</span>
+            </div>
+        </div>
+
+        <!-- FILTER 1 BARIS - DENGAN TOMBOL FILTER -->
+        <div class="filter-bar">
+            <!-- Tanggal -->
+            <div class="filter-item">
+                <label>📅 Tanggal</label>
+                <input type="date" id="filterDate">
+            </div>
+            
+            <!-- WAKTU RENTANG -->
+            <div class="filter-item">
+                <label>🕐 Dari Jam</label>
+                <input type="time" id="filterTimeStart">
+            </div>
+            <div class="filter-item">
+                <label>🕐 Sampai Jam</label>
+                <input type="time" id="filterTimeEnd">
+            </div>
+            
+            <!-- Jam Spesifik -->
+            <div class="filter-item">
+                <label>⏰ Jam Spesifik</label>
+                <select id="filterHour">
+                    <option value="">Pilih Jam</option>
+                    <option value="00">00:00</option><option value="01">01:00</option>
+                    <option value="02">02:00</option><option value="03">03:00</option>
+                    <option value="04">04:00</option><option value="05">05:00</option>
+                    <option value="06">06:00</option><option value="07">07:00</option>
+                    <option value="08">08:00</option><option value="09">09:00</option>
+                    <option value="10">10:00</option><option value="11">11:00</option>
+                    <option value="12">12:00</option><option value="13">13:00</option>
+                    <option value="14">14:00</option><option value="15">15:00</option>
+                    <option value="16">16:00</option><option value="17">17:00</option>
+                    <option value="18">18:00</option><option value="19">19:00</option>
+                    <option value="20">20:00</option><option value="21">21:00</option>
+                    <option value="22">22:00</option><option value="23">23:00</option>
+                </select>
+            </div>
+            
+            <!-- Parameter -->
+            <div class="filter-item">
+                <label>📊 Parameter</label>
+                <select id="filterParam">
+                    <option value="all">Semua</option>
+                    <option value="tds">TDS (ppm)</option>
+                    <option value="suhu_wadah">Suhu Wadah (°C)</option>
+                    <option value="suhu_air_laut">Suhu Air Laut (°C)</option>
+                    <option value="suhu_air_hasil">Suhu Air Hasil (°C)</option>
+                    <option value="ph">pH</option>
+                    <option value="turbidity">Kekeruhan (NTU)</option>
+                    <option value="ketinggian">Ketinggian (cm)</option>
+                    <option value="daya">Daya (W)</option>
+                    <option value="lux">Lux</option>
+                    <option value="berat_air_hasil">Berat (g)</option>
+                </select>
+            </div>
+            
+            <!-- Nilai pencarian -->
+            <div class="filter-item">
+                <label>🔍 Cari Nilai</label>
+                <input type="number" id="filterValue" placeholder="Nilai" step="any">
+            </div>
+            
+            <!-- Min / Max -->
+            <div class="filter-item">
+                <label>📏 Min</label>
+                <input type="number" id="filterMin" placeholder="Min" step="any">
+            </div>
+            <div class="filter-item">
+                <label>📏 Max</label>
+                <input type="number" id="filterMax" placeholder="Max" step="any">
+            </div>
+            
+            <!-- TOMBOL FILTER (TETAP ADA) -->
+            <div class="filter-item">
+                <label>&nbsp;</label>
+                <button onclick="applyFilter()" class="filter-btn btn-filter">
+                    <i class="fas fa-search"></i> Filter
+                </button>
+            </div>
+            
+            <!-- TOMBOL RESET -->
+            <div class="filter-item">
+                <label>&nbsp;</label>
+                <button onclick="resetFilter()" class="filter-btn btn-reset">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+            </div>
+            
+            <!-- Info Hasil -->
+            <div class="filter-item">
+                <label>&nbsp;</label>
+                <span class="filter-result-text" id="filterCount">0 data</span>
+            </div>
+        </div>
+
+        <!-- FILTER RESULT -->
+        <div class="filter-result" id="filterResult"></div>
+
+        <!-- TABEL -->
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Waktu</th><th>TDS (ppm)</th><th>pH</th><th>Suhu (°C)</th>
+                        <th>Kekeruhan (NTU)</th><th>Berat (g)</th><th>Level (cm)</th><th>Daya (W)</th>
+                        <th>State</th><th>Pompa</th><th>Heater</th><th>Solenoid</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"><tr><td colspan="12" style="text-align:center;color:var(--text-light);padding:30px;">Belum ada data</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== GRAFIK PENCARIAN ===== -->
+    <section class="chart-section" style="margin-top:16px;">
+        <div class="chart-header">
+            <h3><i class="fas fa-search"></i> Grafik Hasil Pencarian</h3>
+            <span style="font-size:12px;color:var(--text-light);" id="searchChartInfo">Filter data untuk menampilkan grafik</span>
+        </div>
+        <div class="chart-container chart-container-sm"><canvas id="searchChart"></canvas></div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <div class="activity-section">
+        <div class="section-label" style="margin-bottom:0;"><i class="fas fa-clipboard-list"></i> Log Aktivitas <span class="line"></span><span style="font-size:12px;font-weight:400;color:var(--text-light);" id="activityCount">0 aktivitas</span></div>
+        <div class="activity-list" id="activityList"><div class="activity-item"><span class="time">--:--</span><span class="icon">🚀</span><span class="text">Sistem siap</span></div></div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <span>© 2026 Desalinasi Air Laut | Tugas Akhir</span>
+        <span>📡 ESP32: <span id="espStatusText">⏳ Menunggu...</span></span>
+        <span>🔄 <span id="updateStatus">Terakhir update: --</span></span>
+    </footer>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ================================================================
+JAVASCRIPT LENGKAP
+============================================================ -->
+<script>
+// ================================================================
+// 1. TRANSLATIONS
+// ================================================================
+const translations = {
+    id: {
+        title: 'Dashboard Monitoring', subtitle: 'Desalinasi Air Laut Otomatis',
+        systemActive: 'Sistem Aktif', systemOffline: 'Sistem Offline',
+        mode: 'Mode Sistem', auto: 'AUTO', manual: 'MANUAL',
+        start: 'START', stop: 'STOP', reset: 'RESET',
+        quality: 'Kualitas Air', good: 'Baik', normal: 'Normal',
+        ideal: 'Ideal', safe: 'Aman', warning: 'Warning', danger: 'Bahaya',
+        low: 'RENDAH', medium: 'SEDANG', high: 'TINGGI',
+        acid: 'ASAM', base: 'BASA', extreme: 'EKSTRIM',
+        full: 'PENUH', active: 'AKTIF', idle: 'IDLE',
+        overheating: 'OVERHEAT', cold: 'DINGIN',
+        unstable: 'TIDAK STABIL', overload: 'OVERLOAD',
+        today: 'HARI INI', noData: 'Belum ada data',
+        export: 'Export', pdf: 'PDF', delete: 'Hapus',
+        total: 'Total', data: 'data', activities: 'aktivitas',
+        systemReady: 'Sistem siap', espConnected: 'Terhubung',
+        espDisconnected: 'Putus', espWaiting: 'Menunggu...',
+        lastUpdate: 'Terakhir update', settings: 'PENGATURAN',
+        features: 'Fitur yang tersedia', logout: 'Logout',
+        found: 'Ditemukan'
+    },
+    en: {
+        title: 'Dashboard Monitoring', subtitle: 'Seawater Desalination System',
+        systemActive: 'System Active', systemOffline: 'System Offline',
+        mode: 'System Mode', auto: 'AUTO', manual: 'MANUAL',
+        start: 'START', stop: 'STOP', reset: 'RESET',
+        quality: 'Water Quality', good: 'Good', normal: 'Normal',
+        ideal: 'Ideal', safe: 'Safe', warning: 'Warning', danger: 'Danger',
+        low: 'LOW', medium: 'MEDIUM', high: 'HIGH',
+        acid: 'ACIDIC', base: 'BASIC', extreme: 'EXTREME',
+        full: 'FULL', active: 'ACTIVE', idle: 'IDLE',
+        overheating: 'OVERHEAT', cold: 'COLD',
+        unstable: 'UNSTABLE', overload: 'OVERLOAD',
+        today: 'TODAY', noData: 'No data available',
+        export: 'Export', pdf: 'PDF', delete: 'Delete',
+        total: 'Total', data: 'data', activities: 'activities',
+        systemReady: 'System ready', espConnected: 'Connected',
+        espDisconnected: 'Disconnected', espWaiting: 'Waiting...',
+        lastUpdate: 'Last update', settings: 'SETTINGS',
+        features: 'Available features', logout: 'Logout',
+        found: 'Found'
+    }
+};
+
+// ================================================================
+// 2. VARIABEL GLOBAL
+// ================================================================
+let chart = null;
+let searchChart = null;
+let currentChartMode = 'suhu';
+let currentMode = 'AUTO';
+let allHistoryData = [];
+let activityLog = [];
+let isDarkMode = false;
+let currentLang = 'id';
+let mainChartGlowInterval = null;
+let glowInterval = null;
+
+// ================================================================
+// 3. FUNGSI DASAR
+// ================================================================
+function t(key) { return translations[currentLang]?.[key] || key; }
+
+function changeLanguage(lang) {
+    currentLang = lang;
+    document.getElementById('langSelect').value = lang;
+    updateLanguage();
+    showToast('🌐 Language changed to ' + (lang === 'id' ? 'Indonesia' : 'English'), 'info');
+}
+
+function updateLanguage() {
+    document.querySelector('.header-left h1').textContent = t('title');
+    document.querySelector('.header-sub').textContent = t('subtitle');
+    document.querySelector('.status-badge.online .dot').parentElement.innerHTML = '<span class="dot"></span> ' + t('systemActive');
+    document.querySelector('.control-label').innerHTML = '<i class="fas fa-cogs"></i> ' + t('mode');
+    document.querySelector('#btnAuto').textContent = t('auto');
+    document.querySelector('#btnManual').textContent = t('manual');
+    document.querySelector('.btn-start').innerHTML = '<i class="fas fa-play"></i> ' + t('start');
+    document.querySelector('.btn-stop').innerHTML = '<i class="fas fa-stop"></i> ' + t('stop');
+    document.querySelector('.btn-reset').innerHTML = '<i class="fas fa-undo"></i> ' + t('reset');
+    document.querySelector('.score-circle .score-label').textContent = t('quality');
+    document.querySelector('.sidebar-footer a').innerHTML = '<i class="fas fa-sign-out-alt"></i> <span>' + t('logout') + '</span>';
+}
+
+function toggleDarkMode() {
+    isDarkMode = !isDarkMode;
+    const root = document.getElementById('htmlRoot');
+    const icon = document.getElementById('themeIcon');
+    if (isDarkMode) {
+        root.setAttribute('data-theme', 'dark');
+        icon.className = 'fas fa-sun';
+    } else {
+        root.removeAttribute('data-theme');
+        icon.className = 'fas fa-moon';
+    }
+    localStorage.setItem('darkMode', isDarkMode ? 'true' : 'false');
+}
+
+if (localStorage.getItem('darkMode') === 'true') toggleDarkMode();
+
+// ================================================================
+// 4. CLOCK & INIT
+// ================================================================
+function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.getElementById('date').textContent = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    document.getElementById('updateStatus').textContent = t('lastUpdate') + ': ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+// ================================================================
+// 5. FUNGSI CHART
+// ================================================================
+function initChart() {
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: { 
+            labels: [], 
+            datasets: [
+                { 
+                    label: 'Suhu Wadah (°C)', 
+                    data: [], 
+                    borderColor: '#f97316', 
+                    backgroundColor: 'rgba(249,115,22,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2, 
+                    pointBackgroundColor: '#f97316',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true 
+                },
+                { 
+                    label: 'Suhu Air Laut (°C)', 
+                    data: [], 
+                    borderColor: '#2563eb', 
+                    backgroundColor: 'rgba(37,99,235,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2,
+                    pointBackgroundColor: '#2563eb',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true 
+                },
+                { 
+                    label: 'Suhu Air Hasil (°C)', 
+                    data: [], 
+                    borderColor: '#059669', 
+                    backgroundColor: 'rgba(5,150,105,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2,
+                    pointBackgroundColor: '#059669',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true 
+                },
+                { 
+                    label: 'TDS (ppm)', 
+                    data: [], 
+                    borderColor: '#7c3aed', 
+                    backgroundColor: 'rgba(124,58,237,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2,
+                    pointBackgroundColor: '#7c3aed',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true, 
+                    hidden: true 
+                },
+                { 
+                    label: 'pH', 
+                    data: [], 
+                    borderColor: '#0ea5e9', 
+                    backgroundColor: 'rgba(14,165,233,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2,
+                    pointBackgroundColor: '#0ea5e9',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true, 
+                    hidden: true 
+                },
+                { 
+                    label: 'Daya (W)', 
+                    data: [], 
+                    borderColor: '#dc2626', 
+                    backgroundColor: 'rgba(220,38,38,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2,
+                    pointBackgroundColor: '#dc2626',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true, 
+                    hidden: true 
+                },
+                { 
+                    label: 'Lux', 
+                    data: [], 
+                    borderColor: '#eab308', 
+                    backgroundColor: 'rgba(234,179,8,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2,
+                    pointBackgroundColor: '#eab308',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true, 
+                    hidden: true 
+                },
+                { 
+                    label: 'Berat (g)', 
+                    data: [], 
+                    borderColor: '#0d9488', 
+                    backgroundColor: 'rgba(13,148,136,0.08)', 
+                    borderWidth: 2.5, 
+                    pointRadius: 2,
+                    pointBackgroundColor: '#0d9488',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    tension: 0.4, 
+                    fill: true, 
+                    hidden: true 
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { 
+                    position: 'top', 
+                    labels: { 
+                        color: '#6a7f9f', 
+                        boxWidth: 12, 
+                        padding: 10, 
+                        usePointStyle: true, 
+                        pointStyle: 'circle', 
+                        font: { size: 10 } 
+                    } 
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(255,255,255,0.95)',
+                    titleColor: '#1a2332',
+                    bodyColor: '#6a7f9f',
+                    borderColor: 'rgba(0,0,0,0.05)',
+                    borderWidth: 1,
+                    cornerRadius: 10,
+                    padding: 12,
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            let value = context.parsed.y;
+                            if (value !== undefined && value !== null) {
+                                label += ': ' + value.toFixed(2);
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { 
+                    grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false }, 
+                    ticks: { color: '#8a9fbf', maxTicksLimit: 12, font: { size: 10 } } 
+                },
+                y: { 
+                    grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false }, 
+                    ticks: { color: '#8a9fbf', font: { size: 10 } } 
+                }
+            },
+            interaction: { 
+                intersect: false, 
+                mode: 'index' 
+            },
+            animation: {
+                duration: 800,
+                easing: 'easeInOutQuart'
+            },
+            hover: {
+                mode: 'index',
+                intersect: false,
+                animationDuration: 400
+            },
+            elements: {
+                point: {
+                    hoverRadius: 8,
+                    hoverBorderWidth: 3
+                },
+                line: {
+                    borderJoinStyle: 'round'
+                }
+            }
+        }
+    });
+}
+
+function initSearchChart() {
+    const ctx = document.getElementById('searchChart').getContext('2d');
+    searchChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                { 
+                    label: 'Suhu Wadah (°C)', 
+                    data: [], 
+                    borderColor: '#f97316', 
+                    backgroundColor: 'rgba(249,115,22,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#f97316',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                },
+                { 
+                    label: 'Suhu Air Laut (°C)', 
+                    data: [], 
+                    borderColor: '#2563eb', 
+                    backgroundColor: 'rgba(37,99,235,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#2563eb',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                },
+                { 
+                    label: 'Suhu Air Hasil (°C)', 
+                    data: [], 
+                    borderColor: '#059669', 
+                    backgroundColor: 'rgba(5,150,105,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#059669',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                },
+                { 
+                    label: 'TDS (ppm)', 
+                    data: [], 
+                    borderColor: '#7c3aed', 
+                    backgroundColor: 'rgba(124,58,237,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#7c3aed',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                },
+                { 
+                    label: 'pH', 
+                    data: [], 
+                    borderColor: '#0ea5e9', 
+                    backgroundColor: 'rgba(14,165,233,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#0ea5e9',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                },
+                { 
+                    label: 'Daya (W)', 
+                    data: [], 
+                    borderColor: '#dc2626', 
+                    backgroundColor: 'rgba(220,38,38,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#dc2626',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                },
+                { 
+                    label: 'Lux', 
+                    data: [], 
+                    borderColor: '#eab308', 
+                    backgroundColor: 'rgba(234,179,8,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#eab308',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                },
+                { 
+                    label: 'Berat (g)', 
+                    data: [], 
+                    borderColor: '#0d9488', 
+                    backgroundColor: 'rgba(13,148,136,0.1)', 
+                    borderWidth: 2, 
+                    pointRadius: 4,
+                    pointBackgroundColor: '#0d9488',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.3, 
+                    fill: true 
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { color: '#6a7f9f', boxWidth: 12, padding: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 10 } }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(255,255,255,0.95)',
+                    titleColor: '#1a2332',
+                    bodyColor: '#6a7f9f',
+                    borderColor: 'rgba(0,0,0,0.05)',
+                    borderWidth: 1,
+                    cornerRadius: 10,
+                    padding: 12
+                }
+            },
+            scales: {
+                x: { 
+                    grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false }, 
+                    ticks: { color: '#8a9fbf', maxTicksLimit: 15, font: { size: 10 } } 
+                },
+                y: { 
+                    grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false }, 
+                    ticks: { color: '#8a9fbf', font: { size: 10 } } 
+                }
+            },
+            interaction: { 
+                intersect: false, 
+                mode: 'index' 
+            },
+            animation: {
+                duration: 600,
+                easing: 'easeInOutQuart'
+            },
+            elements: {
+                point: {
+                    hoverRadius: 10,
+                    hoverBorderWidth: 3
+                }
+            }
+        }
+    });
+}
+
+function toggleChart(mode) {
+    currentChartMode = mode;
+    document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+    const map = { 
+        suhu: 'btnSuhu', tds: 'btnTds', ph: 'btnPh', 
+        daya: 'btnDaya', lux: 'btnLux', berat: 'btnBerat', 
+        semua: 'btnSemua' 
+    };
+    const activeBtn = document.getElementById(map[mode]);
+    if (activeBtn) activeBtn.classList.add('active');
+    
+    if (chart) {
+        chart.data.datasets.forEach(ds => {
+            if (mode === 'suhu') ds.hidden = !ds.label.includes('Suhu');
+            else if (mode === 'tds') ds.hidden = !ds.label.includes('TDS');
+            else if (mode === 'ph') ds.hidden = !ds.label.includes('pH');
+            else if (mode === 'daya') ds.hidden = !ds.label.includes('Daya');
+            else if (mode === 'lux') ds.hidden = !ds.label.includes('Lux');
+            else if (mode === 'berat') ds.hidden = !ds.label.includes('Berat');
+            else ds.hidden = false;
+        });
+        chart.update();
+    }
+}
+
+// ================================================================
+// 6. ANIMASI GRAFIK
+// ================================================================
+function startMainChartAnimation() {
+    if (mainChartGlowInterval) clearInterval(mainChartGlowInterval);
+    mainChartGlowInterval = setInterval(() => {
+        if (!chart || !chart.data || chart.data.datasets.length === 0) return;
+        
+        const now = new Date().getSeconds();
+        const isPulse = (now % 2) === 0;
+        
+        chart.data.datasets.forEach((ds) => {
+            if (ds.data.length > 0 && !ds.hidden) {
+                ds.pointRadius = isPulse ? 4 : 2;
+                ds.pointBorderWidth = isPulse ? 3 : 1;
+                ds.pointBorderColor = isPulse ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.2)';
+                ds.pointBackgroundColor = isPulse ? ds.borderColor : ds.borderColor + '80';
+            }
+        });
+        
+        chart.update();
+    }, 800);
+}
+
+function stopMainChartAnimation() {
+    if (mainChartGlowInterval) {
+        clearInterval(mainChartGlowInterval);
+        mainChartGlowInterval = null;
+    }
+}
+
+function startGlowAnimation() {
+    if (glowInterval) clearInterval(glowInterval);
+    glowInterval = setInterval(() => {
+        if (!searchChart || !searchChart.data || searchChart.data.datasets.length === 0) return;
+        
+        const now = new Date().getSeconds();
+        const isPulse = (now % 2) === 0;
+        
+        searchChart.data.datasets.forEach((ds) => {
+            if (ds.data.length > 0) {
+                ds.pointRadius = isPulse ? 6 : 3;
+                ds.pointBorderWidth = isPulse ? 3 : 1;
+                ds.pointBorderColor = isPulse ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.2)';
+                ds.pointBackgroundColor = isPulse ? ds.borderColor : ds.borderColor + '80';
+            }
+        });
+        
+        searchChart.update();
+    }, 600);
+}
+
+function stopGlowAnimation() {
+    if (glowInterval) {
+        clearInterval(glowInterval);
+        glowInterval = null;
+    }
+}
+
+// ================================================================
+// 7. DOMContentLoaded
+// ================================================================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Dashboard Pro siap!');
+    initChart();
+    initSearchChart();
+    loadMode();
+    loadSetpoints();
+    updateDashboard();
+    updateClock();
+    setInterval(updateDashboard, 3000);
+    setInterval(updateClock, 1000);
+    setInterval(checkESPStatus, 10000);
+    addActivity('🚀', 'Sistem mulai', 'info');
+    
+    // START ANIMASI GRAFIK
+    startMainChartAnimation();
+    startGlowAnimation();
+});
+
+// Stop animasi saat halaman ditutup
+window.addEventListener('beforeunload', function() {
+    stopMainChartAnimation();
+    stopGlowAnimation();
+});
+
+// ================================================================
+// 8. MODE
+// ================================================================
+function loadMode() {
+    fetch('/api/mode').then(r => r.json()).then(data => {
+        currentMode = data.mode || 'AUTO';
+        updateModeUI(currentMode);
+    }).catch(() => {});
+}
+
+function setMode(mode) {
+    fetch('/api/mode', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode }) })
+    .then(r => r.json()).then(data => {
+        if (data.status === 'success') {
+            currentMode = mode;
+            updateModeUI(mode);
+            showToast('✅ Mode berubah ke: ' + mode, 'success');
+            addActivity('🔄', 'Mode berubah ke ' + mode, 'info');
+        } else showToast('❌ Gagal mengubah mode', 'error');
+    }).catch(() => showToast('❌ Gagal koneksi ke server', 'error'));
+}
+
+function updateModeUI(mode) {
+    const btnAuto = document.getElementById('btnAuto');
+    const btnManual = document.getElementById('btnManual');
+    const modeStatus = document.getElementById('modeStatus');
+    const manualHint = document.getElementById('manualHint');
+    btnAuto.classList.toggle('active', mode === 'AUTO');
+    btnManual.classList.toggle('active', mode === 'MANUAL');
+    modeStatus.textContent = mode;
+    modeStatus.className = 'mode-status ' + (mode === 'AUTO' ? 'auto' : 'manual');
+    manualHint.textContent = mode === 'AUTO' ? '(Mode AUTO)' : '(Mode MANUAL)';
+    manualHint.className = 'manual-hint' + (mode === 'MANUAL' ? ' active' : '');
+    const isManual = mode === 'MANUAL';
+    ['btnPompaOn','btnPompaOff','btnHeaterOn','btnHeaterOff','btnSolenoidOn','btnSolenoidOff'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = !isManual;
+    });
+    ['btnPompa2On','btnPompa2Off'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = false;
+    });
+}
+
+// ================================================================
+// 9. SETPOINT
+// ================================================================
+function loadSetpoints() {
+    fetch('/api/setpoints').then(r => r.json()).then(data => {
+        if (data.suhu) document.getElementById('setSuhu').value = data.suhu;
+        if (data.tds) document.getElementById('setTDS').value = data.tds;
+        if (data.level) document.getElementById('setLevel').value = data.level;
+        if (data.dimmer) document.getElementById('setDimmer').value = data.dimmer;
+    }).catch(() => {});
+}
+
+function saveSetpoint(type) {
+    const valueMap = {
+        'suhu': document.getElementById('setSuhu').value,
+        'tds': document.getElementById('setTDS').value,
+        'level': document.getElementById('setLevel').value,
+        'dimmer': document.getElementById('setDimmer').value,
+    };
+    const value = valueMap[type];
+    fetch('/api/setpoint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type, value: parseFloat(value) }) })
+    .then(r => r.json()).then(data => {
+        if (data.status === 'success') {
+            showToast('✅ Setpoint ' + type + ' = ' + value, 'success');
+            addActivity('⚙️', 'Setpoint ' + type + ' diubah ke ' + value, 'info');
+        } else showToast('❌ Gagal simpan setpoint', 'error');
+    }).catch(() => showToast('❌ Gagal koneksi ke server', 'error'));
+}
+
+// ================================================================
+// 10. COMMAND
+// ================================================================
+function sendCommand(command) {
+    fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actuator: command, state: 1 }) })
+    .then(r => r.json()).then(data => {
+        if (data.status === 'success') {
+            const msg = { 'start': '▶ Sistem START', 'stop': '⏹ Sistem STOP', 'reset': '↻ Sistem RESET' } [command];
+            showToast('✅ ' + msg, 'success');
+            addActivity('▶️', msg, 'success');
+        } else showToast('❌ Gagal kirim perintah', 'error');
+    }).catch(() => showToast('❌ Gagal koneksi ke server', 'error'));
+}
+
+// ================================================================
+// 11. CONTROL ACTUATOR
+// ================================================================
+function controlActuator(actuator, state) {
+    if (currentMode !== 'MANUAL') {
+        showToast('⚠️ Aktifkan mode MANUAL terlebih dahulu!', 'warning');
+        return;
+    }
+    const statusMap = {
+        'pompa': { id: 'actPompa', onText: 'ON', offText: 'OFF', type: 'pompa' },
+        'heater': { id: 'actHeater', onText: 'ON', offText: 'OFF', type: 'heater' },
+        'solenoid': { id: 'actSolenoid', onText: 'BUKA', offText: 'TUTUP', type: 'solenoid' }
+    };
+    const item = statusMap[actuator];
+    if (item) {
+        const statusEl = document.getElementById(item.id);
+        if (statusEl) {
+            statusEl.textContent = state ? item.onText : item.offText;
+            statusEl.className = 'actuator-status ' + (state ? (actuator === 'solenoid' ? 'open' : 'on') : 'off');
+        }
+        updateActuatorCard(item.id, state, item.type);
+    }
+    fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actuator: actuator, state: state }) })
+    .then(r => r.json()).then(data => {
+        if (data.status === 'success') {
+            const statusText = state ? (actuator === 'solenoid' ? 'BUKA' : 'ON') : (actuator === 'solenoid' ? 'TUTUP' : 'OFF');
+            showToast(`✅ ${actuator} → ${statusText}`, 'success');
+            addActivity('🎮', `${actuator} → ${statusText}`, 'success');
+        } else showToast('❌ Gagal kontrol ' + actuator, 'error');
+    }).catch(() => showToast('❌ Gagal koneksi ke server', 'error'));
+}
+
+function controlPompa2(state) {
+    fetch('/api/control/pompa2', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: state }) })
+    .then(r => r.json()).then(data => {
+        if (data.status === 'success') {
+            const statusText = state ? 'ON' : 'OFF';
+            showToast('✅ Pompa 2 → ' + statusText, 'success');
+            addActivity('🎮', 'Pompa 2 → ' + statusText, 'success');
+            const el = document.getElementById('actPompa2');
+            const card = document.getElementById('actuatorCardPompa2');
+            const stat = document.getElementById('pompa2Stat');
+            const statusEl = document.getElementById('pompa2Status');
+            if (el) {
+                el.textContent = statusText;
+                el.className = 'actuator-status ' + (state ? 'on' : 'off');
+            }
+            if (card) {
+                card.className = 'actuator-card ' + (state ? 'on-pompa' : 'off');
+            }
+            if (stat) stat.textContent = statusText;
+            if (statusEl) {
+                statusEl.textContent = state ? 'AKTIF' : 'MATI';
+                statusEl.className = 'stat-status ' + (state ? 'warning' : 'idle');
+            }
+        } else showToast('❌ Gagal kontrol pompa 2', 'error');
+    }).catch(() => showToast('❌ Gagal koneksi ke server', 'error'));
+}
+
+// ================================================================
+// 12. UPDATE DASHBOARD
+// ================================================================
+function updateDashboard() {
+    fetch('/api/latest').then(r => r.json()).then(data => {
+        updateSensors(data);
+        updateActuators(data);
+        updateStatusBadge(data);
+        updateQualityScore(data);
+    }).catch(() => {});
+    fetch('/api/history').then(r => r.json()).then(data => {
+        allHistoryData = data;
+        applyFilter();
+        updateChart(data);
+        document.getElementById('historyCount').textContent = t('total') + ': ' + data.length + ' ' + t('data');
+        document.getElementById('historyBadge').textContent = data.length;
+    }).catch(() => {});
+}
+
+function updateSensors(d) {
+    const set = (id, val, fmt) => {
+        const el = document.getElementById(id);
+        if (el) {
+            if (val !== undefined && val !== null && val !== -100) {
+                el.innerHTML = fmt ? fmt(val) : val;
+            } else el.innerHTML = '--';
+        }
+    };
+    const sensorData = [
+        { id: 'suhuAirLaut', val: d.suhu_air_laut, fmt: v => v.toFixed(1) + ' <span class="sensor-unit">°C</span>', border: 'blue' },
+        { id: 'suhuWadah', val: d.suhu_wadah, fmt: v => v.toFixed(1) + ' <span class="sensor-unit">°C</span>', border: 'orange' },
+        { id: 'suhuAirHasil', val: d.suhu_air_hasil, fmt: v => v.toFixed(1) + ' <span class="sensor-unit">°C</span>', border: 'green' },
+        { id: 'tds', val: d.tds, fmt: v => v.toFixed(0) + ' <span class="sensor-unit">ppm</span>', border: 'purple' },
+        { id: 'ph', val: d.ph, fmt: v => v.toFixed(2) + ' <span class="sensor-unit">pH</span>', border: 'purple' },
+        { id: 'turbidity', val: d.turbidity, fmt: v => v.toFixed(1) + ' <span class="sensor-unit">NTU</span>', border: 'teal' },
+        { id: 'berat', val: d.berat_air_hasil, fmt: v => v.toFixed(0) + ' <span class="sensor-unit">g</span>', border: 'green' },
+        { id: 'ketinggian', val: d.ketinggian, fmt: v => v.toFixed(1) + ' <span class="sensor-unit">cm</span>', border: 'blue' },
+        { id: 'daya', val: d.daya, fmt: v => v.toFixed(0) + ' <span class="sensor-unit">W</span>', border: 'yellow' },
+        { id: 'tegangan', val: d.tegangan, fmt: v => v.toFixed(1) + ' <span class="sensor-unit">V</span>', border: 'blue' },
+        { id: 'arus', val: d.arus, fmt: v => v.toFixed(2) + ' <span class="sensor-unit">A</span>', border: 'pink' },
+        { id: 'dimmer', val: d.dimmer_level, fmt: v => v + ' <span class="sensor-unit">%</span>', border: 'yellow' },
+        { id: 'lux', val: d.lux, fmt: v => v.toFixed(0) + ' <span class="sensor-unit">lux</span>', border: 'yellow' }
+    ];
+    const grid = document.getElementById('sensorGrid');
+    if (grid) {
+        grid.innerHTML = sensorData.map(s => `
+            <div class="sensor-card ${s.border}-border">
+                <span class="sensor-icon">${getSensorIcon(s.id)}</span>
+                <div class="sensor-name">${getSensorName(s.id)}</div>
+                <div class="sensor-value">${s.val !== undefined && s.val !== null && s.val !== -100 ? (s.fmt ? s.fmt(s.val) : s.val) : '--'}</div>
+                <div class="sensor-status good">● ${t('normal')}</div>
+            </div>
+        `).join('');
+    }
+    set('tdsStat', d.tds, v => v.toFixed(0) + ' <span class="stat-unit">ppm</span>');
+    set('phStat', d.ph || 0, v => v.toFixed(2) + ' <span class="stat-unit">pH</span>');
+    const level = d.ketinggian || 0;
+    const levelPercent = Math.min(Math.max((level / 8) * 100, 0), 100);
+    set('levelStat', levelPercent, v => v.toFixed(0) + ' <span class="stat-unit">%</span>');
+    set('suhuStat', d.suhu_wadah, v => v.toFixed(1) + ' <span class="stat-unit">°C</span>');
+    set('dayaStat', d.daya, v => v.toFixed(0) + ' <span class="stat-unit">W</span>');
+    set('teganganStat', d.tegangan, v => v.toFixed(1) + ' <span class="stat-unit">V</span>');
+    set('arusStat', d.arus, v => v.toFixed(2) + ' <span class="stat-unit">A</span>');
+    set('luxStat', d.lux, v => v.toFixed(0) + ' <span class="stat-unit">lux</span>');
+    set('pompa2Stat', d.status_pompa2 ? 'ON' : 'OFF');
+    updateStatusLabels(d);
+}
+
+function getSensorIcon(id) {
+    const icons = { 
+        'suhuAirLaut': '🌡️', 'suhuWadah': '🔥', 'suhuAirHasil': '💧', 
+        'tds': '🧪', 'turbidity': '☁️', 'berat': '⚖️', 
+        'ketinggian': '📏', 'daya': '⚡', 'tegangan': '🔌', 
+        'arus': '⚡', 'ph': '🧪', 'dimmer': '🎛️' 
+    };
+    return icons[id] || '📊';
+}
+
+function getSensorName(id) {
+    const names = { 
+        'suhuAirLaut': 'Suhu Air Laut', 'suhuWadah': 'Suhu Wadah', 
+        'suhuAirHasil': 'Suhu Air Hasil', 'tds': 'TDS', 
+        'turbidity': 'Kekeruhan', 'berat': 'Berat Air Hasil', 
+        'ketinggian': 'Ketinggian Air', 'daya': 'Daya Heater', 
+        'tegangan': 'Tegangan', 'arus': 'Arus', 
+        'ph': 'pH', 'dimmer': 'Dimmer Level' 
+    };
+    return names[id] || id;
+}
+
+function updateStatusLabels(d) {
+    const setStatus = (id, val, good, warn, danger) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined) {
+            if (val < good) { el.textContent = 'RENDAH'; el.className = 'stat-status good'; }
+            else if (val < warn) { el.textContent = 'SEDANG'; el.className = 'stat-status warning'; }
+            else { el.textContent = 'TINGGI'; el.className = 'stat-status danger'; }
+        }
+    };
+    setStatus('tdsStatus', d.tds, 500, 1000);
+    const phEl = document.getElementById('phStatStatus');
+    if (phEl && d.ph !== undefined) {
+        if (d.ph >= 6.5 && d.ph <= 8.5) { phEl.textContent = 'NORMAL'; phEl.className = 'stat-status good'; }
+        else if (d.ph >= 5.5 && d.ph < 6.5) { phEl.textContent = 'ASAM'; phEl.className = 'stat-status warning'; }
+        else if (d.ph > 8.5 && d.ph <= 9.5) { phEl.textContent = 'BASA'; phEl.className = 'stat-status warning'; }
+        else { phEl.textContent = 'EKSTRIM'; phEl.className = 'stat-status danger'; }
+    }
+    const levelEl = document.getElementById('levelStatus');
+    if (levelEl && d.ketinggian !== undefined) {
+        const l = d.ketinggian || 0;
+        if (l > 7) { levelEl.textContent = 'PENUH'; levelEl.className = 'stat-status danger'; }
+        else if (l > 4) { levelEl.textContent = 'TINGGI'; levelEl.className = 'stat-status good'; }
+        else if (l > 2) { levelEl.textContent = 'SEDANG'; levelEl.className = 'stat-status warning'; }
+        else { levelEl.textContent = 'RENDAH'; levelEl.className = 'stat-status danger'; }
+    }
+    const suhuEl = document.getElementById('suhuStatus');
+    if (suhuEl && d.suhu_wadah !== undefined) {
+        const s = d.suhu_wadah || 0;
+        if (s >= 45 && s <= 65) { suhuEl.textContent = 'IDEAL'; suhuEl.className = 'stat-status good'; }
+        else if (s >= 35 && s < 45) { suhuEl.textContent = 'RENDAH'; suhuEl.className = 'stat-status warning'; }
+        else if (s > 65 && s <= 75) { suhuEl.textContent = 'TINGGI'; suhuEl.className = 'stat-status warning'; }
+        else if (s > 75) { suhuEl.textContent = 'OVERHEAT'; suhuEl.className = 'stat-status danger'; }
+        else { suhuEl.textContent = 'DINGIN'; suhuEl.className = 'stat-status idle'; }
+    }
+    const dayaEl = document.getElementById('dayaStatus');
+    if (dayaEl && d.daya !== undefined) {
+        if (d.daya > 50) { dayaEl.textContent = 'AKTIF'; dayaEl.className = 'stat-status warning'; }
+        else { dayaEl.textContent = 'IDLE'; dayaEl.className = 'stat-status idle'; }
+    }
+    const luxEl = document.getElementById('luxStatus');
+    if (luxEl && d.lux !== undefined) {
+        if (d.lux < 100) { luxEl.textContent = '🌙 GELAP'; luxEl.className = 'stat-status danger'; }
+        else if (d.lux < 500) { luxEl.textContent = '☁️ REDUP'; luxEl.className = 'stat-status warning'; }
+        else if (d.lux < 2000) { luxEl.textContent = '☀️ NORMAL'; luxEl.className = 'stat-status good'; }
+        else { luxEl.textContent = '☀️ TERANG'; luxEl.className = 'stat-status warning'; }
+    }
+}
+
+function updateActuators(d) {
+    const update = (id, val, onText, offText, onClass, offClass) => {
+        const el = document.getElementById(id);
+        if (el) {
+            const isOn = val === 1 || val === true;
+            el.textContent = isOn ? onText : offText;
+            el.className = 'actuator-status ' + (isOn ? onClass : offClass);
+        }
+    };
+    update('actPompa', d.status_pompa, 'ON', 'OFF', 'on', 'off');
+    update('actHeater', d.status_heater, 'ON', 'OFF', 'on', 'off');
+    update('actSolenoid', d.status_solenoid, 'BUKA', 'TUTUP', 'open', 'off');
+    update('actPompa2', d.status_pompa2, 'ON', 'OFF', 'on', 'off');
+    updateActuatorCard('actPompa', d.status_pompa, 'pompa');
+    updateActuatorCard('actHeater', d.status_heater, 'heater');
+    updateActuatorCard('actSolenoid', d.status_solenoid, 'solenoid');
+    updateActuatorCard('actPompa2', d.status_pompa2, 'pompa');
+}
+
+function updateActuatorCard(statusId, isOn, type) {
+    const statusEl = document.getElementById(statusId);
+    if (!statusEl) return;
+    const card = statusEl.closest('.actuator-card');
+    if (!card) return;
+    card.classList.remove('on-pompa', 'on-heater', 'on-solenoid', 'off');
+    if (isOn === 1 || isOn === true) card.classList.add('on-' + type);
+    else card.classList.add('off');
+}
+
+function updateStatusBadge(d) {
+    const el = document.getElementById('statusBadge');
+    if (el) {
+        if (d.esp_connected) {
+            el.innerHTML = '<span class="dot"></span> ' + t('systemActive');
+            el.className = 'status-badge online';
+        } else {
+            el.innerHTML = '<span class="dot"></span> ' + t('systemOffline');
+            el.className = 'status-badge offline';
+        }
+    }
+}
+
+function checkESPStatus() {
+    fetch('/api/status').then(r => r.json()).then(data => {
+        const footerText = document.getElementById('espStatusText');
+        const badge = document.getElementById('statusBadge');
+        if (footerText) {
+            footerText.innerHTML = data.connected ? '✅ <strong>' + t('espConnected') + '</strong>' : '❌ <strong>' + t('espDisconnected') + '</strong>';
+            footerText.style.color = data.connected ? '#059669' : '#dc2626';
+        }
+        if (badge) {
+            badge.innerHTML = data.connected ? '<span class="dot"></span> ' + t('systemActive') : '<span class="dot"></span> ' + t('systemOffline');
+            badge.className = data.connected ? 'status-badge online' : 'status-badge offline';
+        }
+    }).catch(() => {
+        document.getElementById('espStatusText').innerHTML = '⏳ <strong>' + t('espWaiting') + '</strong>';
+    });
+}
+
+function updateQualityScore(d) {
+    let score = 100;
+    let tdsStatus = 'good', phStatus = 'good', suhuStatus = 'good', levelStatus = 'good', dayaStatus = 'good';
+    if (d.tds > 800) { score -= 25; tdsStatus = 'danger'; } else if (d.tds > 500) { score -= 15; tdsStatus = 'warning'; }
+    if (d.ph < 5.5 || d.ph > 9.0) { score -= 25; phStatus = 'danger'; } else if (d.ph < 6.0 || d.ph > 8.5) { score -= 10; phStatus = 'warning'; }
+    if (d.suhu_wadah > 75 || d.suhu_wadah < 10) { score -= 25; suhuStatus = 'danger'; } else if (d.suhu_wadah > 65 || d.suhu_wadah < 35) { score -= 10; suhuStatus = 'warning'; }
+    if (d.ketinggian < 1.5) { score -= 15; levelStatus = 'danger'; } else if (d.ketinggian < 2.5) { score -= 5; levelStatus = 'warning'; }
+    if (d.daya > 100) { score -= 15; dayaStatus = 'danger'; } else if (d.daya > 70) { score -= 5; dayaStatus = 'warning'; }
+    score = Math.max(0, Math.min(100, score));
+    const circle = document.getElementById('scoreCircle');
+    const color = score > 80 ? '#059669' : score > 60 ? '#f97316' : '#dc2626';
+    circle.style.background = `linear-gradient(135deg, ${color}, ${color}dd)`;
+    document.getElementById('qualityScore').textContent = score;
+    const statusMap = { 'good': t('good'), 'warning': t('warning'), 'danger': t('danger') };
+    document.getElementById('scoreTDS').textContent = statusMap[tdsStatus];
+    document.getElementById('scoreTDS').className = 'status-' + tdsStatus;
+    document.getElementById('scorePH').textContent = statusMap[phStatus];
+    document.getElementById('scorePH').className = 'status-' + phStatus;
+    document.getElementById('scoreSuhu').textContent = statusMap[suhuStatus];
+    document.getElementById('scoreSuhu').className = 'status-' + suhuStatus;
+    document.getElementById('scoreLevel').textContent = statusMap[levelStatus];
+    document.getElementById('scoreLevel').className = 'status-' + levelStatus;
+    document.getElementById('scoreDaya').textContent = statusMap[dayaStatus];
+    document.getElementById('scoreDaya').className = 'status-' + dayaStatus;
+}
+
+function updateChart(data) {
+    if (!data || data.length === 0 || !chart) return;
+    const slice = data.slice(-50);
+    chart.data.labels = slice.map(d => d.time || '');
+    chart.data.datasets[0].data = slice.map(d => d.suhu_wadah || 0);
+    chart.data.datasets[1].data = slice.map(d => d.suhu_air_laut || 0);
+    chart.data.datasets[2].data = slice.map(d => d.suhu_air_hasil || 0);
+    chart.data.datasets[3].data = slice.map(d => d.tds || 0);
+    chart.data.datasets[4].data = slice.map(d => d.ph || 0);
+    chart.data.datasets[5].data = slice.map(d => d.daya || 0);
+    chart.data.datasets[6].data = slice.map(d => d.lux || 0);
+    chart.data.datasets[7].data = slice.map(d => d.berat_air_hasil || 0);
+    chart.update();
+}
+
+// ================================================================
+// 13. FILTER
+// ================================================================
+function applyFilter() {
+    const date = document.getElementById('filterDate').value;
+    const timeStart = document.getElementById('filterTimeStart').value;
+    const timeEnd = document.getElementById('filterTimeEnd').value;
+    const hour = document.getElementById('filterHour').value;
+    const param = document.getElementById('filterParam').value;
+    const searchValue = document.getElementById('filterValue').value;
+    const minVal = document.getElementById('filterMin').value;
+    const maxVal = document.getElementById('filterMax').value;
+
+    let filtered = allHistoryData;
+
+    // Filter tanggal
+    if (date) filtered = filtered.filter(d => d.date === date);
+    
+    // Filter rentang waktu (dari jam ke jam berikutnya)
+    if (timeStart && timeEnd) {
+        filtered = filtered.filter(d => {
+            if (!d.time) return false;
+            const time = d.time.substring(0, 5);
+            return time >= timeStart && time <= timeEnd;
+        });
+    } 
+    // Filter jam spesifik
+    else if (hour) {
+        const hourInt = parseInt(hour);
+        filtered = filtered.filter(d => {
+            if (!d.time) return false;
+            const h = parseInt(d.time.split(':')[0]);
+            return h === hourInt;
+        });
+    }
+    // Filter waktu start saja
+    else if (timeStart) {
+        filtered = filtered.filter(d => {
+            if (!d.time) return false;
+            const time = d.time.substring(0, 5);
+            return time >= timeStart;
+        });
+    }
+    // Filter waktu end saja
+    else if (timeEnd) {
+        filtered = filtered.filter(d => {
+            if (!d.time) return false;
+            const time = d.time.substring(0, 5);
+            return time <= timeEnd;
+        });
+    }
+
+    // Filter parameter
+    if (param !== 'all') filtered = filtered.filter(d => d[param] !== undefined && d[param] !== null);
+
+    // Filter nilai spesifik
+    if (searchValue !== '') {
+        const val = parseFloat(searchValue);
+        const tolerance = Math.abs(val * 0.05);
+        filtered = filtered.filter(d => {
+            if (param === 'all') return true;
+            const dataVal = d[param] || 0;
+            return Math.abs(dataVal - val) <= tolerance;
+        });
+    }
+
+    // Filter min/max
+    if (minVal !== '') {
+        const min = parseFloat(minVal);
+        filtered = filtered.filter(d => {
+            if (param === 'all') return true;
+            return (d[param] || 0) >= min;
+        });
+    }
+    if (maxVal !== '') {
+        const max = parseFloat(maxVal);
+        filtered = filtered.filter(d => {
+            if (param === 'all') return true;
+            return (d[param] || 0) <= max;
+        });
+    }
+
+    updateTable(filtered);
+    document.getElementById('filterCount').textContent = filtered.length + ' data';
+    
+    let timeInfo = '';
+    if (timeStart && timeEnd) timeInfo = ` (${timeStart} - ${timeEnd})`;
+    else if (hour) timeInfo = ` (jam ${hour}:00)`;
+    else if (timeStart) timeInfo = ` (dari ${timeStart})`;
+    else if (timeEnd) timeInfo = ` (sampai ${timeEnd})`;
+    
+    document.getElementById('searchChartInfo').textContent = 
+        filtered.length > 0 ? `${filtered.length} data${timeInfo}` : 'Tidak ada data';
+    
+    showStatistics(filtered, param);
+    updateSearchChart(filtered);
+    
+    // Highlight row
+    if (filtered.length > 0 && filtered.length < 30) {
+        document.querySelectorAll('#historyBody tr').forEach((row, index) => {
+            row.classList.remove('found-row');
+        });
+        setTimeout(() => {
+            document.querySelectorAll('#historyBody tr').forEach((row, index) => {
+                if (index < filtered.length) {
+                    row.classList.add('found-row');
+                }
+            });
+        }, 100);
+    }
+    
+    showToast(`✅ Menampilkan ${filtered.length} data`, 'success');
+}
+
+function updateSearchChart(data) {
+    if (!searchChart) return;
+    if (!data || data.length === 0) {
+        searchChart.data.labels = [];
+        searchChart.data.datasets.forEach(ds => ds.data = []);
+        searchChart.update();
+        return;
+    }
+    const slice = data.slice(-30).reverse();
+    const labels = slice.map(d => d.time || '');
+    searchChart.data.labels = labels;
+    searchChart.data.datasets[0].data = slice.map(d => d.suhu_wadah || 0);
+    searchChart.data.datasets[1].data = slice.map(d => d.suhu_air_laut || 0);
+    searchChart.data.datasets[2].data = slice.map(d => d.suhu_air_hasil || 0);
+    searchChart.data.datasets[3].data = slice.map(d => d.tds || 0);
+    searchChart.data.datasets[4].data = slice.map(d => d.ph || 0);
+    searchChart.data.datasets[5].data = slice.map(d => d.daya || 0);
+    searchChart.data.datasets[6].data = slice.map(d => d.lux || 0);
+    searchChart.data.datasets[7].data = slice.map(d => d.berat_air_hasil || 0);
+    searchChart.update();
+}
+
+function resetFilter() {
+    document.getElementById('filterDate').value = '';
+    document.getElementById('filterTimeStart').value = '';
+    document.getElementById('filterTimeEnd').value = '';
+    document.getElementById('filterHour').value = '';
+    document.getElementById('filterParam').value = 'all';
+    document.getElementById('filterValue').value = '';
+    document.getElementById('filterMin').value = '';
+    document.getElementById('filterMax').value = '';
+    applyFilter();
+    showToast('🔄 Filter direset', 'info');
+}
+
+function showStatistics(data, param) {
+    const container = document.getElementById('filterResult');
+    if (!container) return;
+    if (data.length === 0) {
+        container.innerHTML = '<div style="grid-column:span 4;text-align:center;color:var(--text-light);padding:20px;">Tidak ada data</div>';
+        return;
+    }
+    const total = data.length;
+    const avg = (key) => {
+        const sum = data.reduce((a, d) => a + (d[key] || 0), 0);
+        return (sum / total).toFixed(2);
+    };
+    const min = (key) => {
+        const vals = data.map(d => d[key] || 0);
+        return Math.min(...vals).toFixed(2);
+    };
+    const max = (key) => {
+        const vals = data.map(d => d[key] || 0);
+        return Math.max(...vals).toFixed(2);
+    };
+    const findMaxData = (key) => {
+        return data.reduce((a, b) => ((a[key] || 0) > (b[key] || 0) ? a : b), data[0]);
+    };
+    const findMinData = (key) => {
+        return data.reduce((a, b) => ((a[key] || 0) < (b[key] || 0) ? a : b), data[0]);
+    };
+    const paramLabels = { 
+        'tds': 'TDS', 'suhu_wadah': 'Suhu Wadah', 
+        'suhu_air_laut': 'Suhu Air Laut', 'suhu_air_hasil': 'Suhu Air Hasil', 
+        'ph': 'pH', 'turbidity': 'Kekeruhan', 
+        'ketinggian': 'Ketinggian', 'daya': 'Daya', 
+        'lux': 'Lux', 'berat_air_hasil': 'Berat' 
+    };
+    const paramKey = param !== 'all' ? param : 'suhu_wadah';
+    const paramLabel = paramLabels[paramKey] || paramKey;
+    const maxData = findMaxData(paramKey);
+    const minData = findMinData(paramKey);
+    container.innerHTML = `
+        <div class="stat-card"><div class="stat-info"><span class="stat-label">📊 Total Data</span><span class="stat-value">${total}</span></div></div>
+        <div class="stat-card"><div class="stat-info"><span class="stat-label">📈 Rata-rata ${paramLabel}</span><span class="stat-value">${avg(paramKey)}</span></div></div>
+        <div class="stat-card"><div class="stat-info"><span class="stat-label">⬇ Min ${paramLabel}</span><span class="stat-value">${min(paramKey)}</span><span style="font-size:11px;color:var(--text-light);display:block;">Jam: ${minData.time || '--'}</span></div></div>
+        <div class="stat-card"><div class="stat-info"><span class="stat-label">⬆ Max ${paramLabel}</span><span class="stat-value">${max(paramKey)}</span><span style="font-size:11px;color:var(--text-light);display:block;">Jam: ${maxData.time || '--'}</span></div></div>
+    `;
+}
+
+function updateTable(data) {
+    const tbody = document.getElementById('historyBody');
+    if (!tbody) return;
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:var(--text-light);padding:30px;">' + t('noData') + '</td></tr>';
+        return;
+    }
+    const states = ['IDLE', 'FILLING', 'HEATING', 'DESALINATION', 'DRAINING', 'COMPLETE'];
+    let html = '';
+    data.slice(-50).reverse().forEach(d => {
+        const s = states[d.state] || 'IDLE';
+        html += `<tr>
+            <td>${d.time || '--'}</td>
+            <td>${d.tds?.toFixed(0) || '--'}</td>
+            <td>${d.ph?.toFixed(2) || '--'}</td>
+            <td>${d.suhu_wadah?.toFixed(1) || '--'}</td>
+            <td>${d.turbidity?.toFixed(1) || '--'}</td>
+            <td>${d.berat_air_hasil?.toFixed(0) || '--'}</td>
+            <td>${d.ketinggian?.toFixed(1) || '--'}</td>
+            <td>${d.daya?.toFixed(0) || '--'}</td>
+            <td><span class="state-badge state-${s.toLowerCase()}">${s}</span></td>
+            <td class="${d.status_pompa ? 'status-on' : 'status-off'}">${d.status_pompa ? 'ON' : 'OFF'}</td>
+            <td class="${d.status_heater ? 'status-on' : 'status-off'}">${d.status_heater ? 'ON' : 'OFF'}</td>
+            <td class="${d.status_solenoid ? 'status-open' : 'status-off'}">${d.status_solenoid ? 'BUKA' : 'TUTUP'}</td>
+        </tr>`;
+    });
+    tbody.innerHTML = html;
+}
+
+// ================================================================
+// 14. EXPORT
+// ================================================================
+function exportData() {
+    const data = allHistoryData;
+    if (!data || data.length === 0) {
+        showToast('⚠️ ' + t('noData'), 'warning');
+        return;
+    }
+    let csv = 'Waktu,TDS(ppm),pH,Suhu(°C),Kekeruhan(NTU),Berat(g),Ketinggian(cm),Daya(W),State,Pompa,Heater,Solenoid\n';
+    const states = ['IDLE', 'FILLING', 'HEATING', 'DESALINATION', 'DRAINING', 'COMPLETE'];
+    data.forEach(d => {
+        csv += `${d.time || ''},${d.tds || 0},${d.ph?.toFixed(2) || 0},${d.suhu_wadah || 0},${d.turbidity || 0},${d.berat_air_hasil || 0},${d.ketinggian || 0},${d.daya || 0},${states[d.state] || 'IDLE'},${d.status_pompa ? 'ON' : 'OFF'},${d.status_heater ? 'ON' : 'OFF'},${d.status_solenoid ? 'BUKA' : 'TUTUP'}\n`;
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `desalinasi_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    showToast('✅ Data berhasil diekspor!', 'success');
+    addActivity('📊', 'Export data CSV', 'success');
+}
+
+function exportPDF() {
+    showToast('🖨️ Siapkan print...', 'info');
+    setTimeout(() => window.print(), 500);
+    addActivity('📄', 'Export PDF', 'info');
+}
+
+function clearHistory() {
+    if (!confirm('Yakin ingin menghapus semua riwayat data?')) return;
+    fetch('/api/clear_history', { method: 'POST' }).then(() => {
+        showToast('🗑️ Riwayat dihapus!', 'success');
+        addActivity('🗑️', 'Riwayat dihapus', 'warning');
+        updateDashboard();
+    }).catch(() => showToast('❌ Gagal hapus riwayat', 'error'));
+}
+
+// ================================================================
+// 15. ACTIVITY
+// ================================================================
+function addActivity(icon, text, type = 'info') {
+    const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    activityLog.unshift({ time, icon, text, type });
+    if (activityLog.length > 50) activityLog.pop();
+    document.getElementById('activityCount').textContent = activityLog.length + ' ' + t('activities');
+    renderActivityLog();
+}
+
+function renderActivityLog() {
+    const container = document.getElementById('activityList');
+    if (!container) return;
+    if (activityLog.length === 0) {
+        container.innerHTML = '<div class="activity-item"><span class="time">--:--</span><span class="icon">🚀</span><span class="text">' + t('systemReady') + '</span></div>';
+        return;
+    }
+    container.innerHTML = activityLog.map(item => `
+        <div class="activity-item">
+            <span class="time">${item.time}</span>
+            <span class="icon">${item.icon}</span>
+            <span class="text">${item.text}</span>
+        </div>
+    `).join('');
+}
+
+// ================================================================
+// 16. TOAST
+// ================================================================
+function showToast(msg, type) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + (type || '');
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+// ================================================================
+// 17. MENU
+// ================================================================
+function showMenu(menu, element) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    if (element) element.classList.add('active');
+    if (menu === 'riwayat') {
+        document.getElementById('historySection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('📋 ' + t('data'), 'info');
+    } else if (menu === 'pengaturan') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('⚙️ ' + t('settings'), 'info');
+        alert('⚙️ ' + t('settings') + '\n\n' + t('features') + ':\n1. Export Data (CSV)\n2. Export PDF\n3. Hapus Riwayat\n4. Mode AUTO/MANUAL\n5. Setpoint Kontrol\n6. Dark Mode');
+        addActivity('⚙️', 'Buka pengaturan', 'info');
+    } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+console.log('✅ Dashboard Pro siap!');
+console.log('✅ Filter dengan tombol Filter & Reset!');
+console.log('✅ Garis penanda dihilangkan!');
+console.log('✅ Animasi titik berkedip aktif!');
+</script>
+
+</body>
+</html>
