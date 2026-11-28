@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hikrobot Vision - GigE Camera</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🔍</span>
+                <div>
+                    <h1>Hikrobot Vision</h1>
+                    <span class="subtitle">GigE Camera Control</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-badge" id="cameraStatus">
+                    <span class="dot online"></span> <span id="statusText">Connecting...</span>
+                </span>
+                <span class="clock" id="clock">00:00:00</span>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <div class="main-grid">
+            <!-- VIDEO -->
+            <div class="video-panel">
+                <div class="panel-header">
+                    <span>📹 Live Feed</span>
+                    <span class="live-badge">● LIVE</span>
+                </div>
+                <div class="video-wrapper">
+                    <img id="videoFeed" src="/video_feed" alt="Video Feed">
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="takeSnapshot()">📸 Snapshot</button>
+                    <button class="btn btn-secondary" onclick="scanBarcode()">📊 Scan Barcode</button>
+                    <button class="btn btn-outline" onclick="reconnectCamera()">🔄 Reconnect</button>
+                </div>
+            </div>
+
+            <!-- CONTROL PANEL -->
+            <div class="control-panel">
+                <!-- Camera Info -->
+                <div class="control-card">
+                    <div class="control-header">
+                        <span>📷 Camera Info</span>
+                    </div>
+                    <div class="control-body" id="cameraInfo">
+                        <div class="info-row"><span>IP:</span> <span id="camIp">-</span></div>
+                        <div class="info-row"><span>Model:</span> <span id="camModel">-</span></div>
+                        <div class="info-row"><span>Serial:</span> <span id="camSerial">-</span></div>
+                    </div>
+                </div>
+
+                <!-- ROI Control -->
+                <div class="control-card">
+                    <div class="control-header">
+                        <span>🎯 ROI (Region of Interest)</span>
+                    </div>
+                    <div class="control-body">
+                        <div class="control-group">
+                            <label>X: <input type="number" id="roiX" value="0" min="0"></label>
+                            <label>Y: <input type="number" id="roiY" value="0" min="0"></label>
+                        </div>
+                        <div class="control-group">
+                            <label>Width: <input type="number" id="roiW" value="1920" min="1"></label>
+                            <label>Height: <input type="number" id="roiH" value="1080" min="1"></label>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="setROI()">Apply ROI</button>
+                        <button class="btn btn-outline btn-sm" onclick="resetROI()">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Exposure & Gain -->
+                <div class="control-card">
+                    <div class="control-header">
+                        <span>⚡ Exposure & Gain</span>
+                    </div>
+                    <div class="control-body">
+                        <div class="control-group">
+                            <label>Exposure (μs): <input type="number" id="exposureVal" value="10000" min="1" max="100000"></label>
+                            <button class="btn btn-primary btn-sm" onclick="setExposure()">Set</button>
+                        </div>
+                        <div class="control-group">
+                            <label>Gain: <input type="number" id="gainVal" value="0" min="0" max="24"></label>
+                            <button class="btn btn-primary btn-sm" onclick="setGain()">Set</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barcode Results -->
+                <div class="control-card">
+                    <div class="control-header">
+                        <span>📦 Barcode Results</span>
+                        <span class="badge" id="barcodeCount">0</span>
+                    </div>
+                    <div class="control-body barcode-body" id="barcodeResults">
+                        <div class="empty-state">Belum ada barcode terdeteksi</div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="control-card">
+                    <div class="control-header">
+                        <span>📊 Statistics</span>
+                    </div>
+                    <div class="control-body">
+                        <div class="info-row"><span>Frames:</span> <span id="statFrames">0</span></div>
+                        <div class="info-row"><span>FPS:</span> <span id="statFps">0</span></div>
+                        <div class="info-row"><span>Barcodes:</span> <span id="statBarcodes">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DOM REFS =====
+        const video = document.getElementById('videoFeed');
+        const barcodeResults = document.getElementById('barcodeResults');
+        const barcodeCount = document.getElementById('barcodeCount');
+        const clock = document.getElementById('clock');
+        const statusText = document.getElementById('statusText');
+        const statFrames = document.getElementById('statFrames');
+        const statFps = document.getElementById('statFps');
+        const statBarcodes = document.getElementById('statBarcodes');
+
+        // ===== CLOCK =====
+        function updateClock() {
+            const now = new Date();
+            clock.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ===== TAKE SNAPSHOT =====
+        async function takeSnapshot() {
+            try {
+                const res = await fetch('/snapshot');
+                const data = await res.json();
+                if (data.success) {
+                    video.src = 'data:image/jpeg;base64,' + data.image;
+                    displayBarcodes(data.barcodes);
+                }
+            } catch (e) {
+                console.error('Snapshot error:', e);
+            }
+        }
+
+        async function scanBarcode() {
+            await takeSnapshot();
+        }
+
+        // ===== DISPLAY BARCODES =====
+        function displayBarcodes(barcodes) {
+            if (!barcodes || barcodes.length === 0) {
+                barcodeResults.innerHTML = '<div class="empty-state">Belum ada barcode terdeteksi</div>';
+                barcodeCount.textContent = '0';
+                return;
+            }
+            let html = '';
+            barcodes.forEach((b, i) => {
+                const colors = ['#00ff88', '#00d4ff', '#ffcc00', '#ff6b6b'];
+                html += `
+                    <div class="barcode-item" style="border-left-color: ${colors[i % colors.length]}">
+                        <div class="barcode-data">${b.data}</div>
+                        <div class="barcode-type">${b.type}</div>
+                    </div>
+                `;
+            });
+            barcodeResults.innerHTML = html;
+            barcodeCount.textContent = barcodes.length;
+        }
+
+        // ===== ROI CONTROL =====
+        async function setROI() {
+            const x = parseInt(document.getElementById('roiX').value) || 0;
+            const y = parseInt(document.getElementById('roiY').value) || 0;
+            const w = parseInt(document.getElementById('roiW').value) || 640;
+            const h = parseInt(document.getElementById('roiH').value) || 480;
+
+            try {
+                const res = await fetch('/api/camera/set_roi', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({x, y, width: w, height: h})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ ROI berhasil diatur: ' + data.roi.width + 'x' + data.roi.height);
+                } else {
+                    alert('❌ Gagal mengatur ROI');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        async function resetROI() {
+            document.getElementById('roiX').value = 0;
+            document.getElementById('roiY').value = 0;
+            document.getElementById('roiW').value = 1920;
+            document.getElementById('roiH').value = 1080;
+            await setROI();
+        }
+
+        // ===== EXPOSURE =====
+        async function setExposure() {
+            const val = parseInt(document.getElementById('exposureVal').value) || 10000;
+            try {
+                const res = await fetch('/api/camera/set_exposure', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({value: val})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Exposure: ' + data.exposure + ' μs');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        // ===== GAIN =====
+        async function setGain() {
+            const val = parseInt(document.getElementById('gainVal').value) || 0;
+            try {
+                const res = await fetch('/api/camera/set_gain', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({value: val})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Gain: ' + data.gain);
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        // ===== RECONNECT =====
+        async function reconnectCamera() {
+            try {
+                const res = await fetch('/api/camera/reconnect', {method: 'POST'});
+                const data = await res.json();
+                alert(data.message || (data.success ? '✅ Berhasil reconnect' : '❌ Gagal reconnect'));
+                if (data.success) {
+                    window.location.reload();
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        // ===== UPDATE STATUS =====
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                
+                // Stats
+                if (data.stats) {
+                    statFrames.textContent = data.stats.frames || 0;
+                    statFps.textContent = data.stats.fps || 0;
+                    statBarcodes.textContent = data.stats.barcodes || 0;
+                }
+
+                // Status
+                const isConnected = data.camera_connected && data.mode === 'real';
+                statusText.textContent = isConnected ? 'Camera Connected' : 'Simulation';
+                document.querySelector('.dot').className = 'dot ' + (isConnected ? 'online' : 'warning');
+
+                // Camera Info
+                if (data.camera_info) {
+                    document.getElementById('camIp').textContent = data.camera_info.ip || '-';
+                    document.getElementById('camModel').textContent = data.camera_info.model || '-';
+                    document.getElementById('camSerial').textContent = data.camera_info.serial || '-';
+                }
+
+                // ROI
+                if (data.roi) {
+                    document.getElementById('roiX').value = data.roi.x || 0;
+                    document.getElementById('roiY').value = data.roi.y || 0;
+                    document.getElementById('roiW').value = data.roi.width || 0;
+                    document.getElementById('roiH').value = data.roi.height || 0;
+                }
+            } catch (e) {
+                console.error('Status error:', e);
+            }
+        }, 2000);
+
+        // ===== INIT =====
+        console.log('🚀 Hikrobot Vision System ready');
+    </script>
+</body>
+</html>
